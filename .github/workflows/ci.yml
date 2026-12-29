@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
+      - name: Lint and type check
+        if: runner.os == 'Linux'
+        run: |
+          uv run ruff check . --no-fix
+          uv run ruff format --check .
+          uv run mypy
+          uv run ty check
+      - name: Run tests including Docker
+        if: runner.os == 'Linux'
+        run: |
+          docker pull hun1er/oracle-7-cxx-build-env-gnu
+          uv run pytest -n 4 -m "not patch"
+      - name: Run Windows tests
+        if: runner.os == 'Windows'
+        run: uv run pytest -n 4 -m "not (patch or docker)"
