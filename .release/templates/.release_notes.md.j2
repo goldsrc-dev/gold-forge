@@ -2,11 +2,13 @@
 {%- set downloads = 'https://github.com/' ~ repo_owner ~ '/' ~ repo_name ~ '/releases/download/' ~ tag %}
 {%- set releases = context.history.released.values() | list %}
 {%- set previous = releases[releases.index(release) + 1] -%}
+{% set changes | trim %}{% include '.changes.md.j2' %}{% endset -%}
+{% if changes -%}
 ## What's changed
-{% if tag == 'v0.1.0' %}
-First development release of Gold Forge for building GoldSrc projects with Docker on Windows and Linux.
+
+{{ changes }}
+
 {% endif -%}
-{%- include '.changes.md.j2' %}
 {% if previous is defined -%}
 {# Only the synthetic baseline contains just the root commit. #}
 {% set base = previous.version.as_tag() -%}
@@ -27,5 +29,4 @@ Verify your archive against [SHA256SUMS]({{ downloads }}/SHA256SUMS) before extr
 
 ## ⚙️ System Requirements
 
-Gold Forge needs Git and a running Docker engine with Linux container support to build projects.
-Extract the entire archive and run Gold Forge from the directory containing `blueprints/`.
+Git and a running Docker engine with Linux container support to build projects.
