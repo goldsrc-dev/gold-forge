@@ -9,6 +9,7 @@
     "i18n",
     "packaging",
     "prefs",
+    "release",
     "tui"
   ]
 }
