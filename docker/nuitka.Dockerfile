@@ -3,7 +3,7 @@ WORKDIR /work
 
 # Docker skips the image entrypoint during RUN. It enables Python 3.8 and GCC.
 SHELL ["/usr/local/bin/entrypoint.sh", "/bin/bash", "-ec"]
-RUN python3 -m pip install --no-cache-dir --only-binary=:all: uv==0.13.5 patchelf==0.19.3
+RUN python3 -m pip install --no-cache-dir --only-binary=:all: uv==0.14.0 patchelf==0.19.3
 
 COPY .python-version pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --group build --no-install-project
