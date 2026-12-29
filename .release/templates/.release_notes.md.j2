@@ -1,0 +1,28 @@
+{%- set tag = version.as_tag() %}
+{%- set downloads = 'https://github.com/' ~ repo_owner ~ '/' ~ repo_name ~ '/releases/download/' ~ tag %}
+{%- set releases = context.history.released.values() | list %}
+{%- set previous = releases[releases.index(release) + 1] -%}
+## What's changed
+{%- include '.changes.md.j2' %}
+{% if previous is defined -%}
+{# The baseline tag is local to CI. Its only commit is available on GitHub. #}
+{% set base = previous.version.as_tag() -%}
+{% if base == 'v0.1.0' -%}
+{% set base = (previous.elements.values() | first | first).hexsha -%}
+{% endif -%}
+[Compare changes since {{ previous.version.as_tag() }}]({{ base | compare_url(tag) }})
+
+{% endif -%}
+## Downloads
+
+| Platform | Architecture | Archive |
+| --- | --- | --- |
+| Windows | x86_64 | [ZIP]({{ downloads }}/gold-forge-{{ tag }}-windows-x86_64.zip) |
+| Linux | x86_64 | [tar.gz]({{ downloads }}/gold-forge-{{ tag }}-linux-x86_64.tar.gz) |
+
+Verify your archive against [SHA256SUMS]({{ downloads }}/SHA256SUMS) before extracting it.
+
+## System requirements
+
+Gold Forge needs Git and a running Docker engine with Linux container support to build projects.
+Extract the entire archive and run Gold Forge from the directory containing `blueprints/`.

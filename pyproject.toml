@@ -20,6 +20,39 @@ gold-forge = "gold_forge.cli:main"
 requires = ["uv_build>=0.13.5,<0.14.0"]
 build-backend = "uv_build"
 
+[tool.semantic_release]
+allow_zero_version = true
+major_on_zero = false
+commit_parser = "conventional"
+commit_message = "chore(release): publish v{version}"
+version_toml = ["pyproject.toml:project.version"]
+build_command = "uv lock"
+assets = ["uv.lock"]
+
+[tool.semantic_release.branches.main]
+match = "^main$"
+
+[tool.semantic_release.changelog]
+template_dir = ".release/templates"
+
+[tool.semantic_release.commit_parser_options]
+parse_squash_commits = false
+allowed_tags = [
+    "feat",
+    "fix",
+    "perf",
+    "refactor",
+    "revert",
+    "build",
+    "chore",
+    "ci",
+    "docs",
+    "style",
+    "test",
+]
+minor_tags = ["feat"]
+patch_tags = ["fix", "perf"]
+
 # -----------------------------------------------------------------------------
 # PEP 735: Dependency Groups for uv
 # -----------------------------------------------------------------------------
