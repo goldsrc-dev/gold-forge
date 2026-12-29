@@ -1,0 +1,10 @@
+diff --git a/reunion/CMakeLists.txt b/reunion/CMakeLists.txt
+--- a/reunion/CMakeLists.txt
++++ b/reunion/CMakeLists.txt
+@@ -22,5 +22,5 @@
+ 
+ option(DEBUG "Build with debug information." OFF)
+-option(USE_STATIC_LIBSTDC "Enables static linking libstdc++." OFF)
++option(USE_STATIC_LIBSTDC "Enables static linking libstdc++." ON)
+ 
+ set(CMAKE_CXX_STANDARD 14)

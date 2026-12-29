@@ -1,0 +1,98 @@
+[project]
+name = "yapb"
+title = "YaPB"
+description = "Bots based on POD-Bot for Counter-Strike 1.6 and Condition Zero servers."
+source_url = "https://github.com/yapb/yapb.git"
+source_ref = "master"
+min_tag = "4.4"
+
+[build]
+build_system = "cmake"
+cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-Wno-deprecated"]
+default_cflags = "-m32 -O3 -fno-strict-aliasing"
+default_cxxflags = "-m32 -O3 -fno-strict-aliasing"
+post_build = [
+    "cd cfg/addons",
+    "mkdir -p yapb/bin yapb/conf/extra yapb/data/{graph,logs,pwf,train}",
+    "cp ../../build/yapb.so yapb/bin/",
+    "if [ -d ../../ext/amxx ]; then mkdir -p amxmodx/modules; cp ../../build/ext/amxx/yapb_amxx_i386.so amxmodx/modules/; fi",
+    "cp ../../deps/cacert.pem yapb/conf/extra/",
+    "while read -r map; do",
+    '    cp "../../deps/graph/graph/$map.graph" yapb/data/graph/',
+    "done < ../../deps/graph/DEFAULT.txt",
+]
+
+[build.submodules]
+"ext/crlib" = "https://github.com/yapb/crlib"
+"ext/linkage" = "https://github.com/yapb/linkage"
+"ext/ystl" = "https://github.com/yapb/ystl.git"
+"ext/ystl/ext/mbedtls/mbedtls" = "https://github.com/yapb/mbedtls.git"
+
+[build.repositories]
+graph = "https://github.com/yapb/graph.git"
+
+[build.downloads]
+"cacert.pem" = "https://curl.se/ca/cacert.pem"
+
+[build.artifacts]
+"cfg/addons" = "addons"
+
+[[patches]]
+file = "copy-indices-in-deque-move-constructor.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Fix the Deque compilation error in crlib"
+description = "Copies the two index values directly. The original constructor tries to call them as functions, which prevents crlib from compiling."
+
+[[patches]]
+file = "link-gcc-runtimes-statically-4.4.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Static linking with libgcc and libstdc++"
+description = "Embeds libgcc and libstdc++ in the module so it can run without specific versions of these libraries installed on the system."
+
+[[patches]]
+file = "link-gcc-runtimes-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Static linking with libgcc and libstdc++"
+description = "Embeds libgcc and libstdc++ in the module so it can run without specific versions of these libraries installed on the system."
+
+[[patches]]
+file = "enable-native-cpu-optimization-4.4.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Optimize for the current CPU"
+description = "Enables the CMake option YAPB_NATIVE. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols-4.4.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

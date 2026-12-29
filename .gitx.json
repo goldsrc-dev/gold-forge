@@ -1,0 +1,14 @@
+{
+  "prBase": "main",
+  "commitScopes": [
+    "blueprints",
+    "build",
+    "cli",
+    "deps",
+    "git",
+    "i18n",
+    "packaging",
+    "prefs",
+    "tui"
+  ]
+}

@@ -1,0 +1,11 @@
+diff --git a/AMBuildScript b/AMBuildScript
+--- a/AMBuildScript
++++ b/AMBuildScript
+@@ -204,6 +204,7 @@ class AMXXConfig(object):
+       '-Wno-format',
+       '-Wno-format-security',
+       '-m32',
++      '-ggdb',
+     ]
+     cxx.cxxflags += [
+       '-Wno-invalid-offsetof',

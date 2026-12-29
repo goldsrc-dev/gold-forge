@@ -1,0 +1,12 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index 58632b9..26ea027 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -126,7 +126,6 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "
+ 			-Wno-overloaded-virtual")
+ 	else()
+ 		set(COMPILE_FLAGS "${COMPILE_FLAGS} \
+-			-fno-plt\
+ 			-fno-devirtualize\
+ 			-Wno-unused-local-typedefs\
+ 			-Wno-unused-but-set-variable")

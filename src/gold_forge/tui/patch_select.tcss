@@ -1,0 +1,16 @@
+PatchSelectScreen #empty-state {
+    align: center middle;
+
+    &.-preparing {
+        border: round $primary;
+        color: $text;
+    }
+
+    LoadingIndicator {
+        height: 1;
+    }
+
+    #patch-status {
+        text-align: center;
+    }
+}

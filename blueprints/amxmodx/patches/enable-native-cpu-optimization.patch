@@ -1,0 +1,13 @@
+diff --git a/AMBuildScript b/AMBuildScript
+--- a/AMBuildScript
++++ b/AMBuildScript
+@@ -211,7 +211,8 @@ class AMXXConfig(object):
+       '-std=c++11',
+     ]
+ 
+-    cxx.linkflags += ['-m32']
++    cxx.cflags += ['-march=native']
++    cxx.linkflags += ['-m32', '-march=native']
+ 
+     have_gcc = cxx.vendor == 'gcc'
+     have_clang = cxx.vendor == 'clang'

@@ -1,0 +1,10 @@
+diff --git a/metamod/Makefile b/metamod/Makefile
+--- a/metamod/Makefile
++++ b/metamod/Makefile
+@@ -150,5 +150,5 @@
+ CCOPT = $(CCO) $(CC_ARCH) -fno-exceptions -fno-rtti
+ 
+-CCO = -O2 -fomit-frame-pointer
++CCO = -O2 -fomit-frame-pointer -ggdb
+ CCO += -flto=auto -fvisibility=hidden
+ CCO += -fno-strict-aliasing -fno-strict-overflow

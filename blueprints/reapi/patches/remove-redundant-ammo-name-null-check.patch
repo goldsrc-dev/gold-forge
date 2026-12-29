@@ -1,0 +1,10 @@
+diff --git a/reapi/src/natives/natives_misc.cpp b/reapi/src/natives/natives_misc.cpp
+--- a/reapi/src/natives/natives_misc.cpp
++++ b/reapi/src/natives/natives_misc.cpp
+@@ -2820,5 +2820,5 @@
+ 	string_t ammoname = getAmxStringAlloc(amx, params[arg_ammoname], ammonamebuf);
+ 
+-	if (!ammonamebuf || ammonamebuf[0] == '\0')
++	if (ammonamebuf[0] == '\0')
+ 	{
+ 		AMXX_LogError(amx, AMX_ERR_NATIVE, "%s: empty ammo name", __FUNCTION__);

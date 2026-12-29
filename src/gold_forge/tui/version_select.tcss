@@ -1,0 +1,60 @@
+VersionSelectScreen {
+    #version-picker {
+        height: 1fr;
+        margin-bottom: 1;
+    }
+
+    #version-radioset, #tags-select, #commit-frame {
+        border: round $primary;
+        border-title-color: $text;
+        border-subtitle-color: $text-muted;
+        height: auto;
+        width: 1fr;
+        padding: 1 2;
+        background: $background;
+
+        &:focus {
+            background-tint: transparent;
+        }
+    }
+
+    #tag-status, #retry-btn {
+        display: none;
+        margin-top: 1;
+    }
+
+    #tag-status {
+        height: auto;
+        text-style: bold;
+    }
+
+    #tags-select, #commit-frame {
+        margin-top: 1;
+    }
+
+    #tags-select > SelectCurrent, #commit-input {
+        height: 3;
+        border: none;
+        padding: 1;
+    }
+
+    #tags-select > SelectOverlay {
+        /* Offset the border and padding so the list spans the frame below it. */
+        margin: 2 -3 0 -3;
+    }
+
+    #tags-select:focus, #commit-frame:focus-within {
+        border: round $border;
+    }
+
+    #tags-select:disabled, #commit-frame:disabled {
+        border: round $border-blurred;
+        border-title-color: $text-muted;
+    }
+
+    &.-narrow {
+        #main-container {
+            padding: 0 2;
+        }
+    }
+}

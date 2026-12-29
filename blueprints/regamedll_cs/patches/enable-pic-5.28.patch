@@ -1,0 +1,29 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index bc0a990..6f3f11b 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -28,6 +28,2 @@
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+-
+-# Avoid -rdynamic -fPIC options
+-set(CMAKE_SHARED_LIBRARY_CXX_FLAGS "")
+-set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
+
+@@ -373,2 +369,3 @@
+
++list(REMOVE_ITEM LINK_LIBS aelf32)
+ target_link_libraries(regamedll PRIVATE ${LINK_LIBS})
+@@ -389,3 +386,3 @@
+ 	LINK_FLAGS ${LINK_FLAGS}
+-	POSITION_INDEPENDENT_CODE OFF
++	POSITION_INDEPENDENT_CODE ON
+ )
+diff --git a/regamedll/regamedll/precompiled.h b/regamedll/regamedll/precompiled.h
+index e4c3b1b..836bf7f 100644
+--- a/regamedll/regamedll/precompiled.h
++++ b/regamedll/regamedll/precompiled.h
+@@ -39,4 +39,3 @@
+ #endif
+-#include "asmlib.h"
+
+ #include "MemPool.h"

@@ -1,0 +1,10 @@
+diff --git a/metamod/Makefile b/metamod/Makefile
+--- a/metamod/Makefile
++++ b/metamod/Makefile
+@@ -249,5 +249,5 @@
+ # linux .so compile commands
+ DO_CC_LINUX=$(CC) $(CFLAGS) -fPIC $(INCLUDEDIRS) -o $@ -c $< $(FILTER)
+-LINK_LINUX=$(CC) $(CFLAGS) -shared -ldl -lm -static-libgcc $(EXTRA_LINK) $(OBJ_LINUX) -Wl,-T,$(METADIR)/hotdata.ld -o $@
++LINK_LINUX=$(CC) $(CFLAGS) -shared -ldl -lm -static-libgcc $(EXTRA_LINK) $(OBJ_LINUX) -l:libstdc++.a -Wl,-T,$(METADIR)/hotdata.ld -o $@
+ 
+ # sort by date

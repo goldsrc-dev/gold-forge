@@ -1,0 +1,73 @@
+BuildProgressScreen {
+    #log-view, #build-status {
+        border: round $primary;
+        background: $background;
+        padding: 1 2;
+        margin-bottom: 1;
+    }
+
+    #log-view {
+        height: 1fr;
+    }
+
+    #build-status {
+        height: auto;
+    }
+
+    &.-short {
+        #main-container, #log-view, #build-status {
+            padding: 0 2;
+        }
+    }
+
+    #stage-container {
+        height: auto;
+        max-height: 2;
+        color: $accent;
+        text-style: bold;
+    }
+
+    #stage-label {
+        width: 1fr;
+    }
+
+    #stage-progress {
+        width: auto;
+        max-width: 50%;
+        text-align: right;
+    }
+
+    #summary, #finish-btn, #back-btn {
+        display: none;
+    }
+
+    &.finished {
+        #stage-container {
+            color: $success;
+        }
+
+        #summary {
+            display: block;
+            height: auto;
+            max-height: 20vh;
+        }
+
+        #stop-btn {
+            display: none;
+        }
+
+        #finish-btn {
+            display: block;
+        }
+
+        &.failed {
+            #stage-container {
+                color: $error;
+            }
+
+            #back-btn {
+                display: block;
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+--- a/cmake/YapbFlags.cmake
++++ b/cmake/YapbFlags.cmake
+@@ -91,6 +91,3 @@
+   if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
+-    if(IS_ZIG)
+-      list(APPEND _cflags -g0)
+-    endif()
+-
++    list(APPEND _cflags -ggdb)
+     list(APPEND _cflags -funroll-loops -fomit-frame-pointer -fno-stack-protector -fvisibility=hidden -fvisibility-inlines-hidden -fno-math-errno)

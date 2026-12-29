@@ -1,0 +1,37 @@
+diff --git a/AMBuildScript b/AMBuildScript
+--- a/AMBuildScript
++++ b/AMBuildScript
+@@ -1,6 +1,7 @@
+ # vim: set sts=2 ts=8 sw=2 tw=99 et ft=python :
+ import os
++import shlex
+ import subprocess
+ import locale
+ 
+ class AMXXConfig(object):
+@@ -198,7 +199,6 @@ class AMXXConfig(object):
+       '-pipe',
+       '-fno-strict-aliasing',
+       '-Wall',
+-      '-Werror',
+       '-Wno-uninitialized',
+       '-Wno-unused',
+       '-Wno-switch',
+@@ -261,8 +261,14 @@ class AMXXConfig(object):
+       '-fno-rtti',
+     ]
+ 
+-    if builder.options.opt == '1':
+-      cxx.cflags += ['-O2']
++    # C and C++ can override the defaults independently.
++    for name, target in [('CFLAGS', cxx.c_only_flags), ('CXXFLAGS', cxx.cxxflags)]:
++      flags = shlex.split(os.environ.get(name, ''))
++      if builder.options.opt == '1' and not any(f.startswith('-O') for f in flags):
++        target.append('-O2')
++      if '-Werror' not in flags and '-Wno-error' not in flags:
++        target.append('-Werror')
++      target.extend(f for f in flags if f not in cxx.cflags)
+ 
+   def configure_msvc(self, cxx):
+     if builder.options.debug == '1':
+       cxx.cflags += ['/MTd']

@@ -1,0 +1,27 @@
+{
+  "prBase": "dev",
+  "branchPrefix": [
+    "feat/",
+    "fix/",
+    "build/",
+    "chore/",
+    "ci/",
+    "docs/",
+    "perf/",
+    "refactor/",
+    "revert/",
+    "style/",
+    "test/"
+  ],
+  "commitScopes": [
+    "auth",
+    "api",
+    "ui",
+    "docs"
+  ],
+  "checks": [
+    "npm run lint",
+    "npm test"
+  ],
+  "draftPR": false
+}

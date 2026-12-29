@@ -1,0 +1,15 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index 58632b9..d893c95 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -106,8 +106,9 @@ elseif (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "
+ 	if (NOT XASH_COMPAT OR XASH_AMD64 OR XASH_X86)
+ 		# Produce code optimized for the most common IA32/AMD64/EM64T processors.
+ 		# As new processors are deployed in the marketplace, the behavior of this option will change.
++		set(LINK_FLAGS "${LINK_FLAGS} -march=native")
+ 		set(COMPILE_FLAGS "${COMPILE_FLAGS} \
+-			-mtune=generic -msse3")
++			-march=native")
+ 	endif()
+ 
+ 	set(COMPILE_FLAGS "${COMPILE_FLAGS} \

@@ -1,0 +1,67 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bf5cea6..8eddc60 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -15,4 +15,7 @@ if (NOT CMAKE_BUILD_TYPE MATCHES Unittests)
+ 	add_subdirectory(rehlds/dedicated)
+ 	add_subdirectory(rehlds/filesystem)
+ 	add_subdirectory(rehlds/HLTV)
++
++	set_target_properties(engine filesystem_stdio core proxy demoplayer director bzip2
++		PROPERTIES POSITION_INDEPENDENT_CODE ON)
+ endif()
+diff --git a/rehlds/public/strtools.h b/rehlds/public/strtools.h
+index cf4c0df..43d44b3 100644
+--- a/rehlds/public/strtools.h
++++ b/rehlds/public/strtools.h
+@@ -65,6 +65,19 @@ inline char *_strlwr(char *start)
+ #endif
+ 
+ #if defined(ASMLIB_H) && defined(HAVE_OPT_STRTOOLS)
++	#define Q_sqrt M_sqrt
++	#define Q_min M_min
++	#define Q_max M_max
++	#define Q_clamp M_clamp
++#else
++	#define Q_sqrt sqrt
++	#define Q_min min
++	#define Q_max max
++	#define Q_clamp clamp
++#endif
++
++// The bundled libaelf32.a contains absolute text relocations.
++#if defined(ASMLIB_H) && defined(HAVE_OPT_STRTOOLS) && !defined(__PIC__)
+ 	#define Q_memset A_memset
+ 	#define Q_memcpy A_memcpy
+ 	#define Q_memcmp A_memcmp
+@@ -91,10 +104,6 @@ inline char *_strlwr(char *start)
+ 	#define Q_vsnwprintf _vsnwprintf
+ 	#define Q_atoi atoi
+ 	#define Q_atof atof
+-	#define Q_sqrt M_sqrt
+-	#define Q_min M_min
+-	#define Q_max M_max
+-	#define Q_clamp M_clamp
+ 	#define Q_abs abs
+ 	#define Q_fabs fabs
+ 	#define Q_tan tan
+@@ -132,10 +141,6 @@ inline char *_strlwr(char *start)
+ 	#define Q_vsnwprintf _vsnwprintf
+ 	#define Q_atoi atoi
+ 	#define Q_atof atof
+-	#define Q_sqrt sqrt
+-	#define Q_min min
+-	#define Q_max max
+-	#define Q_clamp clamp
+ 	#define Q_abs abs
+ 	#define Q_fabs fabs
+ 	#define Q_tan tan
+@@ -146,7 +151,7 @@ inline char *_strlwr(char *start)
+ 	#define Q_sin sin
+ 	#define Q_pow pow
+ 	#define Q_fmod fmod
+-#endif // #if defined(ASMLIB_H) && defined(HAVE_OPT_STRTOOLS)
++#endif
+ 
+ // size - sizeof(buffer)
+ inline char *Q_strlcpy(char *dest, const char *src, size_t size) {

@@ -1,0 +1,61 @@
+[project]
+name = "rehlds-m"
+title = "ReHLDS-M"
+source_url = "https://github.com/hun1er/rehlds-m.git"
+source_ref = "main"
+min_tag = "v1.3.0"
+description = "An alternative launcher for the Half-Life Dedicated Server (HLDS) with improvements and bug fixes."
+
+[build]
+build_system = "cmake"
+default_cflags = "-m32"
+default_cxxflags = "-m32"
+cmake_args = [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBIN_OUTPUT_DIR=/workspace/build/bin",
+    "-DUSE_LINKER_GOLD=OFF",
+    "-DFETCHCONTENT_SOURCE_DIR_FMTLIB=/workspace/deps/fmt",
+    "-DFETCHCONTENT_SOURCE_DIR_SPDLOG=/workspace/deps/spdlog",
+    "-DFETCHCONTENT_SOURCE_DIR_STRINGPY=/workspace/deps/stringpy",
+]
+pre_build = [
+    "for lib in fmt spdlog stringpy; do",
+    "    mkdir deps/$lib",
+    "    tar -xzf deps/$lib.tar.gz -C deps/$lib --strip-components=1",
+    "done",
+]
+
+[build.downloads]
+"fmt.tar.gz" = "https://codeload.github.com/fmtlib/fmt/tar.gz/refs/tags/10.0.0"
+"spdlog.tar.gz" = "https://codeload.github.com/gabime/spdlog/tar.gz/refs/tags/v1.12.0"
+"stringpy.tar.gz" = "https://codeload.github.com/hun1er/stringpy/tar.gz/refs/tags/v1.0.2"
+
+[build.artifacts]
+"build/bin/." = "."
+
+[[patches]]
+file = "link-gcc-runtimes-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Static linking with libgcc and libstdc++"
+description = "Embeds libgcc and libstdc++ in the module so it can run without specific versions of these libraries installed on the system."
+enabled = false
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Optimize for the current CPU"
+description = "Enables the CMake option OPTIMIZE_FOR_CURRENT_CPU. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Include debug symbols for GDB"
+description = "Compiles in RelWithDebInfo mode so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

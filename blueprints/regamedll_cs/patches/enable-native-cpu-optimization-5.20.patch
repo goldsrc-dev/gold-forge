@@ -1,0 +1,10 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index 3bee157..dac4daf 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -66,3 +66,4 @@
++	set(LINK_FLAGS "${LINK_FLAGS} -march=native")
+ 	set(COMPILE_FLAGS "${COMPILE_FLAGS} \
+-		-mtune=generic -msse3\
++		-march=native\
+ 		-fpermissive -fno-sized-deallocation\

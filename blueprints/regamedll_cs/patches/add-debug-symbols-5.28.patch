@@ -1,0 +1,14 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index bc0a990..a75d1c0 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -34,3 +34,3 @@
+ set(COMPILE_FLAGS "-m32 -U_FORTIFY_SOURCE")
+-set(LINK_FLAGS "-m32 -s")
++set(LINK_FLAGS "-m32")
+ set(LINK_LIBS dl aelf32)
+@@ -45,3 +45,3 @@
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()

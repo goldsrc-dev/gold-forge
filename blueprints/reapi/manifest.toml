@@ -1,0 +1,62 @@
+[project]
+name = "reapi"
+title = "ReAPI"
+description = "An AMX Mod X module that lets Pawn plugins use the ReHLDS and ReGameDLL_CS APIs."
+source_url = "https://github.com/rehlds/ReAPI.git"
+source_ref = "master"
+min_tag = "5.19.0.217"
+
+[build]
+build_system = "cmake"
+cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-Wno-deprecated"]
+default_cflags = "-m32 -O3 -fno-strict-aliasing"
+default_cxxflags = "-m32 -O3 -fno-strict-aliasing"
+post_build = [
+    "cp reapi/version/reapi_version.inc reapi/extra/amxmodx/scripting/include/",
+]
+
+[build.artifacts]
+"build/reapi/reapi_amxx_i386.so" = "addons/amxmodx/modules/reapi_amxx_i386.so"
+"reapi/extra/amxmodx/scripting" = "addons/amxmodx/scripting"
+
+[[patches]]
+file = "link-gcc-runtimes-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Static linking with libgcc and libstdc++"
+description = "Embeds libgcc and libstdc++ in the module so it can run without specific versions of these libraries installed on the system."
+
+[[patches]]
+file = "enable-pic.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "remove-redundant-ammo-name-null-check.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Simplify the ammo name check"
+description = "Checks the first character to reject empty ammo names. Removing the redundant array address check clears a compiler warning."
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

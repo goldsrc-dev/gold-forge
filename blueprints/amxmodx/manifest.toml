@@ -1,0 +1,105 @@
+[project]
+name = "amxmodx"
+title = "AMX Mod X"
+source_url = "https://github.com/alliedmodders/amxmodx.git"
+source_ref = "master"
+min_tag = "1.10.0"
+description = "A Metamod plugin that runs plugins written in Pawn."
+
+[build]
+build_system = "ambuild"
+default_cflags = "-m32 -O3 -fno-strict-aliasing -Wno-error"
+default_cxxflags = "-m32 -O3 -fno-strict-aliasing -Wno-error"
+pre_build = [
+    "mkdir deps/mysql-5.5",
+    "tar -xzf deps/mysql.tar.gz -C deps/mysql-5.5 --strip-components=1",
+]
+configure_args = [
+    "--enable-optimize",
+    "--metamod=/workspace/deps/metamod-hl1",
+    "--hlsdk=/workspace/deps/hlsdk",
+    "--mysql=/workspace/deps/mysql-5.5",
+]
+post_build = [
+    "cp -a build/packages/cstrike/addons/amxmodx/. build/packages/base/addons/amxmodx/",
+]
+
+[build.submodules]
+"public/amtl" = "https://github.com/alliedmodders/amtl.git"
+
+[build.repositories]
+metamod-hl1 = "https://github.com/alliedmodders/metamod-hl1.git"
+hlsdk = "https://github.com/alliedmodders/hlsdk.git"
+
+[build.downloads]
+"mysql.tar.gz" = "https://cdn.mysql.com/archives/mysql-5.5/mysql-5.5.57-linux-glibc2.12-i686.tar.gz"
+
+[build.artifacts]
+"build/packages/base/addons/amxmodx" = "addons/amxmodx"
+
+[[patches]]
+file = "remove-template-argument-from-stacklinked.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Remove <T> from the StackLinked constructor"
+description = "Removes the redundant <T> from the AMTL constructor declaration. This prevents a compiler warning that can stop the build."
+
+[[patches]]
+file = "avoid-returning-local-addresses-in-sqlite.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Fix SQLite return value warnings"
+description = "Keeps SQLite results separate from temporary buffers so the compiler no longer warns about returning local addresses (-Wreturn-local-addr)."
+
+[[patches]]
+file = "link-libstdcxx-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Static linking with libstdc++"
+description = "Embeds libstdc++ in the module so it can run without a specific version of the library installed on the system."
+
+[[patches]]
+file = "enable-pic.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "apply-cflags-and-cxxflags.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Use separate C and C++ flags"
+description = "Reads CFLAGS and CXXFLAGS from the manifest."
+
+[[patches]]
+file = "adjust-client-message-format-and-length.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-28"
+title = "Fix center-screen messages"
+description = "Starting with AMXX build 5260, older non-Steam CS 1.6 clients display %s instead of the message when plugins call client_print with print_center. This patch fixes the issue so the text displays correctly on all clients."
+enabled = false
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

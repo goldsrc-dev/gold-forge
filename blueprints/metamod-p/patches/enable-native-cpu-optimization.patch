@@ -1,0 +1,10 @@
+diff --git a/metamod/Makefile b/metamod/Makefile
+--- a/metamod/Makefile
++++ b/metamod/Makefile
+@@ -158,5 +158,5 @@
+ 	CC_ARCH =
+ else
+-	CC_ARCH = -march=i686 $(MCPU)=generic -msse2
++	CC_ARCH = -march=native
+ endif
+ 

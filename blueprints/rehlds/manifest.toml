@@ -1,0 +1,81 @@
+[project]
+name = "rehlds"
+title = "ReHLDS"
+source_url = "https://github.com/rehlds/ReHLDS.git"
+source_ref = "master"
+min_tag = "3.8.0.739"
+description = "An enhanced GoldSrc dedicated server engine with bug fixes, security improvements and performance optimizations."
+
+[build]
+build_system = "cmake"
+cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-Wno-deprecated"]
+default_cflags = "-m32 -O3 -fno-strict-aliasing"
+default_cxxflags = "-m32 -O3 -fno-strict-aliasing"
+
+[build.artifacts]
+"build/rehlds/engine_i486.so" = "engine_i486.so"
+"build/rehlds/dedicated/hlds_linux" = "hlds_linux"
+"build/rehlds/filesystem/FileSystem_Stdio/filesystem_stdio.so" = "filesystem_stdio.so"
+"build/rehlds/HLTV/Console/hltv" = "hltv"
+"build/rehlds/HLTV/Core/core.so" = "core.so"
+"build/rehlds/HLTV/Proxy/proxy.so" = "proxy.so"
+"build/rehlds/HLTV/DemoPlayer/demoplayer.so" = "demoplayer.so"
+"build/rehlds/HLTV/Director/director.so" = "valve/dlls/director.so"
+
+[[patches]]
+file = "link-gcc-runtimes-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-21"
+title = "Static linking with libgcc and libstdc++"
+description = "Embeds libgcc and libstdc++ in the module so it can run without specific versions of these libraries installed on the system."
+
+[[patches]]
+file = "remove-fno-plt.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-21"
+title = "Fix the R_386_GOT32X error"
+description = "Removes the -fno-plt compiler flag to fix the R_386_GOT32X linker error."
+
+[[patches]]
+file = "enable-pic.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "enable-auto-lto-for-hltv.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Use multiple cores to optimize HLTV"
+description = "Adds the -flto=auto flag so GCC 10 and later can use multiple CPU cores for link-time optimization."
+
+[[patches]]
+file = "remove-unused-size-and-fix-plane-check.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-22"
+title = "Fix warnings in NetChannel and BoxOnPlaneSide"
+description = "Removes an unnecessary calculation in NetChannel and lets BoxOnPlaneSide return safely if the plane check fails."
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-21"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

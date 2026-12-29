@@ -1,0 +1,58 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e8bfc73..2ccc9c5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ cmake_minimum_required(VERSION 3.1)
+ project(regamedll CXX)
+
++set(CMAKE_POSITION_INDEPENDENT_CODE ON)
++
+ if (WIN32)
+ 	message(FATAL_ERROR "CMakeLists.txt Windows platform isn't supported yet. Use msvc/ReGameDLL.sln instead it!")
+ endif()
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index 680de68..11eee17 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -30,11 +30,6 @@ option(XASH_COMPAT "Enable Xash3D FWGS compatiblity (support for it's 64-bit ABI
+ set(CMAKE_CXX_STANDARD 14)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+-# Avoid -rdynamic -fPIC options
+-if (NOT XASH_COMPAT)
+-	set(CMAKE_SHARED_LIBRARY_CXX_FLAGS "")
+-	set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
+-endif()
+
+ set(COMPILE_FLAGS "-U_FORTIFY_SOURCE")
+ set(LINK_LIBS dl)
+@@ -51,7 +46,6 @@ if (CMAKE_SIZEOF_VOID_P EQUAL 8)
+ 	else()
+ 		set(COMPILE_FLAGS "${COMPILE_FLAGS} -m32")
+ 		set(LINK_FLAGS "${LINK_FLAGS} -m32")
+-		list(APPEND LINK_LIBS aelf32)
+ 		set(CMAKE_SIZEOF_VOID_P 4)
+ 	endif()
+ endif()
+@@ -433,8 +427,7 @@ if (XASH_COMPAT)
+ else()
+ 	set_target_properties(regamedll PROPERTIES
+ 		OUTPUT_NAME cs
+-		PREFIX ""
+-		POSITION_INDEPENDENT_CODE OFF)
++		PREFIX "")
+ endif()
+
+ install(TARGETS regamedll
+diff --git a/regamedll/regamedll/precompiled.h b/regamedll/regamedll/precompiled.h
+index e4c3b1b..836bf7f 100644
+--- a/regamedll/regamedll/precompiled.h
++++ b/regamedll/regamedll/precompiled.h
+@@ -37,6 +37,5 @@
+ #ifdef HAVE_SSE
+ #include "sse_mathfun.h"
+ #endif
+-#include "asmlib.h"
+
+ #include "MemPool.h"

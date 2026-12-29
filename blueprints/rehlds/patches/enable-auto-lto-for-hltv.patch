@@ -1,0 +1,16 @@
+diff --git a/rehlds/HLTV/CMakeLists.txt b/rehlds/HLTV/CMakeLists.txt
+index abfaf71..00f2a9e 100644
+--- a/rehlds/HLTV/CMakeLists.txt
++++ b/rehlds/HLTV/CMakeLists.txt
+@@ -1,6 +1,11 @@
+ cmake_minimum_required(VERSION 3.1)
+ project(HLTV CXX)
+ 
++if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND NOT CMAKE_CXX_COMPILER_VERSION VERSION_LESS 10)
++	set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -flto=auto")
++	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -flto=auto")
++endif()
++
+ add_subdirectory(Console)
+ add_subdirectory(Core)
+ add_subdirectory(Proxy)

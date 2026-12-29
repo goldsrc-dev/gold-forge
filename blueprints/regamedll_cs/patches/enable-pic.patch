@@ -1,0 +1,63 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e8bfc73..2ccc9c5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,6 +1,8 @@
+ cmake_minimum_required(VERSION 3.1)
+ project(regamedll CXX)
+
++set(CMAKE_POSITION_INDEPENDENT_CODE ON)
++
+ if (WIN32)
+ 	message(FATAL_ERROR "CMakeLists.txt Windows platform isn't supported yet. Use msvc/ReGameDLL.sln instead it!")
+ endif()
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index 7861842..5e9300d 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -40,11 +40,6 @@ endif()
+ set(CMAKE_CXX_STANDARD 14)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+-# Avoid -rdynamic -fPIC options; a 64-bit library can't do without -fPIC
+-if (NOT XASH_COMPAT AND NOT X64BITS)
+-	set(CMAKE_SHARED_LIBRARY_CXX_FLAGS "")
+-	set(CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "")
+-endif()
+
+ set(COMPILE_FLAGS "-U_FORTIFY_SOURCE")
+ set(LINK_LIBS dl)
+@@ -58,7 +53,6 @@ endif()
+ if (CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT X64BITS)
+ 	set(COMPILE_FLAGS "${COMPILE_FLAGS} -m32")
+ 	set(LINK_FLAGS "${LINK_FLAGS} -m32")
+-	list(APPEND LINK_LIBS aelf32)
+ 	set(CMAKE_SIZEOF_VOID_P 4)
+ endif()
+
+@@ -448,12 +442,9 @@ elseif (X64BITS)
+ 		OUTPUT_NAME cs
+ 		PREFIX "")
+ else()
+-	set(LINK_FLAGS "${LINK_FLAGS} -Wl,-z,notext")
+-
+-set_target_properties(regamedll PROPERTIES
++	set_target_properties(regamedll PROPERTIES
+ 		OUTPUT_NAME cs
+-		PREFIX ""
+-		POSITION_INDEPENDENT_CODE OFF)
++		PREFIX "")
+ endif()
+
+ install(TARGETS regamedll
+diff --git a/regamedll/regamedll/precompiled.h b/regamedll/regamedll/precompiled.h
+index e4c3b1b..836bf7f 100644
+--- a/regamedll/regamedll/precompiled.h
++++ b/regamedll/regamedll/precompiled.h
+@@ -37,6 +37,5 @@
+ #ifdef HAVE_SSE
+ #include "sse_mathfun.h"
+ #endif
+-#include "asmlib.h"
+
+ #include "MemPool.h"

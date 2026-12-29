@@ -1,0 +1,46 @@
+[project]
+name = "metamod-p"
+title = "Metamod-P"
+description = "A plugin manager for GoldSrc servers that loads extensions on top of the game mod."
+source_url = "https://github.com/Bots-United/metamod-p.git"
+source_ref = "master"
+min_tag = "v1.21p99"
+
+[build]
+build_system = "make"
+configure_args = ["metamod", "trace_plugin", "CC=gcc -m32", "OPT=opt"]
+pre_build = [
+    "tag=$(git describe --tags --match 'v*p[0-9]*' --abbrev=0)",
+    'export META_VERSION="${tag##*p}"',
+    'export META_DATE="$(date +%Y/%m/%d)"',
+]
+
+[build.artifacts]
+"metamod/opt.linux_i386/metamod.so" = "addons/metamod/dlls/metamod.so"
+"trace_plugin/opt.linux_i386/trace_mm.so" = "addons/metamod/dlls/trace_mm.so"
+
+[[patches]]
+file = "link-libstdcxx-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Static linking with libstdc++"
+description = "Embeds libstdc++ in the module so it can run without a specific version of the library installed on the system."
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-24"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

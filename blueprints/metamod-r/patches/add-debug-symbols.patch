@@ -1,0 +1,12 @@
+diff --git a/metamod/CMakeLists.txt b/metamod/CMakeLists.txt
+--- a/metamod/CMakeLists.txt
++++ b/metamod/CMakeLists.txt
+@@ -44,2 +44,3 @@
+ 
++string(REGEX REPLACE " -s$" "" LINK_FLAGS "${LINK_FLAGS}")
+ if (DEBUG)
+@@ -47,3 +48,3 @@
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()

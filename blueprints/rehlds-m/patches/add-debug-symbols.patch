@@ -1,0 +1,9 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -6,3 +6,5 @@
+ 
++set(CMAKE_BUILD_TYPE RelWithDebInfo)
++
+ project("ReHLDS-M"
+   VERSION

@@ -1,0 +1,31 @@
+ProjectSelectScreen {
+    #blueprint-list > RadioButton {
+        width: auto;
+        min-width: 100%;
+    }
+
+    #repo-row {
+        height: auto;
+    }
+
+    #details-repo {
+        width: 1fr;
+        color: $text-muted;
+    }
+
+    #copy-repo-btn {
+        min-width: 10;
+        width: auto;
+        height: 1;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: $text-muted;
+
+        &:hover, &:focus {
+            background: transparent;
+            color: $primary;
+            text-style: underline;
+        }
+    }
+}

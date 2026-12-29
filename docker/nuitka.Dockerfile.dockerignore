@@ -1,0 +1,10 @@
+*
+!.python-version
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!scripts/launcher.py
+!src/
+**/__pycache__/
+**/*.pyc

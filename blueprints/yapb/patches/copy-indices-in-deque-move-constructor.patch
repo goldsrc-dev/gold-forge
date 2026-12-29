@@ -1,0 +1,10 @@
+--- a/ext/crlib/crlib/deque.h
++++ b/ext/crlib/crlib/deque.h
+@@ -112,5 +112,5 @@
+    Deque (Deque &&rhs) : contents_ (rhs.contents_), capacity_ (rhs.capacity_) {
+-      index_.first (rhs.index_.first);
+-      index_.second (rhs.index_.second);
++      index_.first = rhs.index_.first;
++      index_.second = rhs.index_.second;
+ 
+       rhs.reset ();

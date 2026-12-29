@@ -1,0 +1,12 @@
+--- a/cmake/YapbFlags.cmake
++++ b/cmake/YapbFlags.cmake
+@@ -115,6 +115,9 @@
+   endif()
+ 
+   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++    list(APPEND _ldflags -static-libgcc -static-libstdc++)
++    # Mixed C/C++ targets otherwise pull shared libgcc back in through the C driver.
++    list(REMOVE_ITEM CMAKE_C_IMPLICIT_LINK_LIBRARIES gcc_s_asneeded)
+     if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
+       if(NOT YAPB_STATIC_LINKENT)
+         list(APPEND _dist_ldflags -Wl,--version-script=${PROJECT_SOURCE_DIR}/ext/ldscripts/version.lds)

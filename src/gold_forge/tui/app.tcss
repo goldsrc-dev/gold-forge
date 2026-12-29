@@ -1,0 +1,104 @@
+ProjectSelectScreen, VersionSelectScreen, PatchSelectScreen, BuildProgressScreen {
+    #header.-tall {
+        height: 1;
+    }
+
+    #header HeaderIcon {
+        width: 4;
+    }
+
+    #main-container {
+        height: 1fr;
+        padding: 1 2;
+    }
+
+    #action-bar {
+        height: auto;
+        align-horizontal: right;
+
+        Button {
+            margin-left: 1;
+        }
+    }
+
+    &.-narrow #action-bar Button {
+        min-width: 0;
+        width: 1fr;
+    }
+}
+
+ProjectSelectScreen, PatchSelectScreen {
+    #picker-split {
+        height: 1fr;
+        margin-bottom: 1;
+    }
+
+    #picker-frame, #details-panel {
+        height: 1fr;
+        padding: 1 2;
+        border: round $primary;
+    }
+
+    #picker-frame {
+        width: auto;
+        min-width: 20;
+        max-width: 58%;
+        background: $background;
+    }
+
+    #blueprint-list, #patch-list {
+        width: auto;
+        height: 1fr;
+        border: none;
+        padding: 0;
+        background: $background;
+        /* Include the vertical scrollbar in intrinsic width even before it appears. */
+        overflow-x: auto;
+        scrollbar-gutter: stable;
+
+        &:focus {
+            background-tint: transparent;
+        }
+    }
+
+    #details-panel {
+        width: 1fr;
+        min-width: 24;
+    }
+
+    #details-meta {
+        color: $text-muted;
+    }
+
+    #details-description {
+        height: auto;
+        margin-top: 1;
+    }
+
+    #empty-state {
+        height: 1fr;
+        content-align: center middle;
+        border: round $warning;
+        color: $warning;
+        padding: 1 2;
+        margin-bottom: 1;
+    }
+
+    &.-narrow {
+        #main-container {
+            padding: 0 2;
+        }
+
+        #picker-split {
+            layout: vertical;
+        }
+
+        #details-panel {
+            min-width: 0;
+        }
+
+        #picker-frame {
+            max-width: 100%;
+        }
+    }
+}

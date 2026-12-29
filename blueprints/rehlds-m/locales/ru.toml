@@ -1,0 +1,14 @@
+[project]
+description = "Альтернативный лаунчер выделенного сервера HLDS с доработками и исправлениями."
+
+[patches."link-gcc-runtimes-statically.patch"]
+title = "Статическая компоновка с libgcc и libstdc++"
+description = "Встраивает libgcc и libstdc++ в модуль, чтобы для запуска не требовались конкретные версии системных библиотек."
+
+[patches."enable-native-cpu-optimization.patch"]
+title = "Оптимизировать под текущий процессор"
+description = "Включает параметр CMake OPTIMIZE_FOR_CURRENT_CPU. Включайте это, если собираете проект на той же машине, где запускаете сервер: это может повысить производительность."
+
+[patches."add-debug-symbols.patch"]
+title = "Добавить отладочные символы для GDB"
+description = "При сборке в режиме RelWithDebInfo отладчик GDB может показать строку кода, на которой произошёл сбой. Отладочные символы могут увеличить размер бинарного файла."

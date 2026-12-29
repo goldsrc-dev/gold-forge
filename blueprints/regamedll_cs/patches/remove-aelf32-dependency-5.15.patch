@@ -1,0 +1,18 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index c357185..9f33cb0 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -146,3 +146,3 @@
+ set_target_properties(regamedll PROPERTIES PREFIX "" COMPILE_FLAGS "-m32" LINK_FLAGS "-m32" POSITION_INDEPENDENT_CODE ON)
+-target_link_libraries(regamedll dl aelf32)
++target_link_libraries(regamedll dl)
+ add_dependencies(regamedll appversion)
+diff --git a/regamedll/regamedll/precompiled.h b/regamedll/regamedll/precompiled.h
+index 62d6dd3..e791e73 100644
+--- a/regamedll/regamedll/precompiled.h
++++ b/regamedll/regamedll/precompiled.h
+@@ -39,4 +39,3 @@
+ #endif
+-#include "asmlib.h"
+
+ #include "MemPool.h"

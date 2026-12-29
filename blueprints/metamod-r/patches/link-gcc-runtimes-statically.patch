@@ -1,0 +1,18 @@
+diff --git a/metamod/CMakeLists.txt b/metamod/CMakeLists.txt
+--- a/metamod/CMakeLists.txt
++++ b/metamod/CMakeLists.txt
+@@ -26,5 +26,5 @@
+ 
+ option(DEBUG "Build with debug information." OFF)
+-option(USE_STATIC_LIBSTDC "Enables static linking libstdc++." OFF)
++option(USE_STATIC_LIBSTDC "Enables static linking libstdc++." ON)
+ 
+ set(CMAKE_CXX_STANDARD 14)
+@@ -181,3 +181,7 @@
+ 	target_compile_definitions(metamod PRIVATE BUILD_STATIC_LIBSTDC)
+ 	set(LINK_FLAGS "${LINK_FLAGS} -static-libgcc -static-libstdc++")
++	# Static archives can carry DWARF even when the module is built with -g0.
++	if (COMPILE_FLAGS MATCHES " -g0 ")
++		set(LINK_FLAGS "${LINK_FLAGS} -Wl,--strip-debug")
++	endif()
+ endif()

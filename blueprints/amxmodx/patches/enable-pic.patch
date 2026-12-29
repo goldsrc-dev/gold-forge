@@ -1,0 +1,36 @@
+diff --git a/AMBuildScript b/AMBuildScript
+--- a/AMBuildScript
++++ b/AMBuildScript
+@@ -317,6 +317,7 @@ class AMXXConfig(object):
+     cxx.cflags += ['/Oy-']
+ 
+   def configure_linux(self, cxx):
++    cxx.cflags += ['-fPIC']
+     cxx.defines += ['_LINUX', 'POSIX', 'LINUX']
+     cxx.linkflags  += ['-ldl', '-lm']
+     if cxx.vendor == 'gcc':
+diff --git a/modules/regex/AMBuilder b/modules/regex/AMBuilder
+--- a/modules/regex/AMBuilder
++++ b/modules/regex/AMBuilder
+@@ -4,7 +4,20 @@
+ binary = AMXX.MetaModule(builder, 'regex')
+ 
+ if builder.target_platform == 'linux':
+-  binary.compiler.postlink += [binary.Dep('lib_linux/libpcre.a')]
++  # The prebuilt archive has text relocations. Keep its UTF, Unicode and JIT support.
++  import subprocess
++  pcre = os.path.join(builder.buildPath, 'pcre')
++  cflags = os.environ.get('CFLAGS') or '-O3'
++  if '-m32' not in cflags.split():
++    cflags = '-m32 ' + cflags
++  subprocess.check_call([
++    'cmake', '-S', os.path.join(builder.sourcePath, 'tools', 'pcre'), '-B', pcre,
++    '-DCMAKE_C_FLAGS=' + cflags, '-DCMAKE_POSITION_INDEPENDENT_CODE=ON',
++    '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_C_FLAGS_RELEASE=-DNDEBUG',
++    '-DPCRE_SUPPORT_UTF=ON', '-DPCRE_SUPPORT_UNICODE_PROPERTIES=ON', '-DPCRE_SUPPORT_JIT=ON',
++    '-DPCRE_BUILD_PCREGREP=OFF', '-DPCRE_BUILD_TESTS=OFF'])
++  subprocess.check_call(['cmake', '--build', pcre, '--target', 'pcre', '--parallel'])
++  binary.compiler.postlink += [binary.Dep(os.path.join(pcre, 'libpcre.a'))]
+ elif builder.target_platform == 'mac':
+   binary.compiler.postlink += [binary.Dep('lib_darwin/libpcre.a')]
+ elif builder.target_platform == 'windows':

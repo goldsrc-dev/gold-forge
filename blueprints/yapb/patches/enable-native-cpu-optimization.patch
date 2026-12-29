@@ -1,0 +1,8 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -23,4 +23,4 @@
+ option(YAPB_64BIT "Build as 64-bit binary" OFF)
+-option(YAPB_NATIVE "Configure compiler for a native machine build" OFF)
++option(YAPB_NATIVE "Configure compiler for a native machine build" ON)
+ option(YAPB_WINXP "Configure MSVC build for Windows XP compatible binary" OFF)
+ option(YAPB_NOSIMD "Disable all SIMD or NEON optimizations" OFF)

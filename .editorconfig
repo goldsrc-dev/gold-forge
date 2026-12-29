@@ -1,0 +1,51 @@
+# Top-most EditorConfig file
+root = true
+
+# All Files
+[*]
+charset = utf-8
+end_of_line = lf
+guidelines = 100
+indent_size = 4
+indent_style = space
+insert_final_newline = true
+max_line_length = 100
+trim_trailing_whitespace = true
+
+# Diff / Patch
+[*.{diff,patch}]
+end_of_line = lf
+guidelines = unset
+indent_style = unset
+max_line_length = off
+trim_trailing_whitespace = false
+
+# Gettext / Localization
+[*.{po,pot}]
+max_line_length = off
+trim_trailing_whitespace = false
+
+# JSON
+[*.{json,json5}]
+indent_size = 2
+
+# Markdown
+[*.{md,mdx}]
+trim_trailing_whitespace = false
+
+# Python
+[*.{py,pyi}]
+indent_size = 4
+indent_style = space
+
+# Shell
+[*.sh]
+end_of_line = lf
+
+# TOML
+[*.toml]
+indent_size = 4
+
+# YAML
+[*.{yml,yaml}]
+indent_size = 2

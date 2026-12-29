@@ -1,0 +1,49 @@
+diff --git a/third_party/sqlite/sqlite3.c b/third_party/sqlite/sqlite3.c
+--- a/third_party/sqlite/sqlite3.c
++++ b/third_party/sqlite/sqlite3.c
+@@ -81719,10 +81719,9 @@
+ #ifndef SQLITE_OMIT_UTF16
+   Mem utf8;                /* Used to convert UTF16 into UTF8 for display */
+ #endif
+-  char zBase[100];         /* Initial working space */
+ 
+   db = p->db;
+-  sqlite3StrAccumInit(&out, 0, zBase, sizeof(zBase), 
++  sqlite3StrAccumInit(&out, 0, 0, 0,
+                       db->aLimit[SQLITE_LIMIT_LENGTH]);
+   if( db->nVdbeExec>1 ){
+     while( *zRawSql ){
+@@ -81823,6 +81822,7 @@
+     }
+   }
+   if( out.accError ) sqlite3_str_reset(&out);
++  else if( out.zText==0 ) return sqlite3_mprintf("");
+   return sqlite3StrAccumFinish(&out);
+ }
+ 
+@@ -121428,7 +121428,8 @@
+ ){
+   Select *pNew;
+   Select standin;
+-  pNew = sqlite3DbMallocRawNN(pParse->db, sizeof(*pNew) );
++  Select *pResult = sqlite3DbMallocRawNN(pParse->db, sizeof(*pNew) );
++  pNew = pResult;
+   if( pNew==0 ){
+     assert( pParse->db->mallocFailed );
+     pNew = &standin;
+@@ -121460,12 +121461,12 @@
+   pNew->pWith = 0;
+   if( pParse->db->mallocFailed ) {
+     clearSelect(pParse->db, pNew, pNew!=&standin);
+-    pNew = 0;
++    pResult = 0;
+   }else{
+     assert( pNew->pSrc!=0 || pParse->nErr>0 );
+   }
+-  assert( pNew!=&standin );
+-  return pNew;
++  assert( pResult!=&standin );
++  return pResult;
+ }
+ 
+ #if SELECTTRACE_ENABLED

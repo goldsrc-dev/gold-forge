@@ -1,0 +1,710 @@
+# Russian translations for GoldForge.
+# Distributed under the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: GoldForge 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-29 01:54+0200\n"
+"PO-Revision-Date: 2026-12-27 18:10+0200\n"
+"Last-Translator: GoldForge contributors\n"
+"Language: ru\n"
+"Language-Team: Russian\n"
+"Plural-Forms: nplurals=3; plural=n % 10 == 1 && n % 100 != 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 &&"
+" (n % 100 < 12 || n % 100 > 14) ? 1 : 2;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/gold_forge/blueprint.py:39
+#, python-brace-format
+msgid "Control characters in {label}"
+msgstr "Управляющие символы в поле «{label}»"
+
+#: src/gold_forge/blueprint.py:47
+#, python-brace-format
+msgid "Invalid {label} {value!r}. Expected a relative path without '..'"
+msgstr "Значение {value!r} не подходит для поля «{label}». Укажите относительный путь без '..'"
+
+#: src/gold_forge/blueprint.py:57 src/gold_forge/blueprint.py:63 src/gold_forge/blueprint.py:303
+#: src/gold_forge/blueprint.py:601
+#, python-brace-format
+msgid "Empty entry in {label}"
+msgstr "Пустой элемент в поле «{label}»"
+
+#: src/gold_forge/blueprint.py:116
+#, python-brace-format
+msgid "Invalid blueprint name {name!r}"
+msgstr "Недопустимое имя проекта {name!r}"
+
+#: src/gold_forge/blueprint.py:119
+msgid "Field 'source_url' cannot be empty"
+msgstr "Укажите адрес репозитория в поле source_url"
+
+#: src/gold_forge/blueprint.py:123
+#, python-brace-format
+msgid "Invalid Git revision {source_ref!r} in source_ref"
+msgstr "Проверьте значение {source_ref!r} в поле source_ref. Укажите ветку, тег или хеш коммита."
+
+#: src/gold_forge/blueprint.py:195
+msgid "Field 'build_system' in [build] cannot be empty"
+msgstr "Укажите систему сборки в поле build_system раздела [build]"
+
+#: src/gold_forge/blueprint.py:197
+msgid "[build.artifacts] must declare at least one artifact"
+msgstr "Укажите хотя бы один артефакт в разделе [build.artifacts]"
+
+#: src/gold_forge/blueprint.py:203
+msgid "artifact source"
+msgstr "исходный путь артефакта"
+
+#: src/gold_forge/blueprint.py:209
+#, python-brace-format
+msgid "Duplicate artifact source {source!r}"
+msgstr "Исходный путь {source!r} указан несколько раз"
+
+#: src/gold_forge/blueprint.py:215
+msgid "artifact destination"
+msgstr "путь назначения артефакта"
+
+#: src/gold_forge/blueprint.py:219
+#, python-brace-format
+msgid "Duplicate artifact destination {dest!r}"
+msgstr "Путь назначения {dest!r} указан несколько раз"
+
+#: src/gold_forge/blueprint.py:233
+#, python-brace-format
+msgid "Conflicting artifact destinations {parent} and {path}"
+msgstr "Пути назначения {parent} и {path} конфликтуют"
+
+#: src/gold_forge/blueprint.py:266
+#, python-brace-format
+msgid "Invalid build.{label} path {name!r}"
+msgstr "Недопустимый путь {name!r} в build.{label}"
+
+#: src/gold_forge/blueprint.py:275
+#, python-brace-format
+msgid "Expected an HTTPS URL without credentials in build.{label}"
+msgstr "В build.{label} нужен HTTPS-адрес без учётных данных"
+
+#: src/gold_forge/blueprint.py:286
+#, python-brace-format
+msgid "Duplicate destination {name!r} in build.repositories or build.downloads"
+msgstr "Путь назначения {name!r} повторяется в build.repositories или build.downloads"
+
+#: src/gold_forge/blueprint.py:301
+#, python-brace-format
+msgid "Expected a translation table for {file!r}"
+msgstr "Оформите перевод патча {file!r} как таблицу TOML"
+
+#: src/gold_forge/blueprint.py:309
+#, python-brace-format
+msgid "Invalid field {label}. Use a string for title or description."
+msgstr "Проверьте поле {label}. Для патча можно задать только строки title и description."
+
+#: src/gold_forge/blueprint.py:332
+msgid "patch file"
+msgstr "файл патча"
+
+#: src/gold_forge/blueprint.py:335
+#, python-brace-format
+msgid "Expected a .patch filename, got {file!r}"
+msgstr "Вместо {file!r} укажите имя файла с расширением .patch"
+
+#: src/gold_forge/blueprint.py:337
+#, python-brace-format
+msgid "Empty applies_to for {file!r}"
+msgstr "Пустой список applies_to для {file!r}"
+
+#: src/gold_forge/blueprint.py:347
+#, python-brace-format
+msgid "applies_to for {file!r}"
+msgstr "applies_to для {file!r}"
+
+#: src/gold_forge/blueprint.py:473
+#, python-brace-format
+msgid "Duplicate patch file {file!r}"
+msgstr "Файл патча {file!r} указан повторно"
+
+#: src/gold_forge/blueprint.py:525 src/gold_forge/blueprint.py:560
+#, python-brace-format
+msgid "Invalid manifest in '{source_name}': {error}"
+msgstr "Ошибка в манифесте «{source_name}»: {error}"
+
+#: src/gold_forge/blueprint.py:533
+msgid "Selected patches require a blueprint directory"
+msgstr "Для выбранных патчей нужен каталог проекта"
+
+#: src/gold_forge/blueprint.py:539
+#, python-brace-format
+msgid "Missing or unsafe patch: {file}"
+msgstr "Патч отсутствует или небезопасен: {file}"
+
+#: src/gold_forge/blueprint.py:588
+msgid "Invalid BCP 47 language tag"
+msgstr "Недопустимый языковой тег BCP 47"
+
+#: src/gold_forge/blueprint.py:591
+#, python-brace-format
+msgid "Language tag already used in {file}"
+msgstr "Такой языковой тег уже есть в файле {file}"
+
+#: src/gold_forge/blueprint.py:604
+#, python-brace-format
+msgid "Unknown patch {file!r}"
+msgstr "В манифесте нет патча {file!r}"
+
+#: src/gold_forge/blueprint.py:608
+#, python-brace-format
+msgid "Invalid translation catalog '{path}': {error}"
+msgstr "Ошибка в файле переводов «{path}»: {error}"
+
+#: src/gold_forge/blueprint.py:628
+#, python-brace-format
+msgid "Failed to read blueprint manifest at '{manifest_path}': {reason}"
+msgstr "Не удалось прочитать манифест проекта «{manifest_path}»: {reason}"
+
+#: src/gold_forge/blueprint.py:648
+#, python-brace-format
+msgid "Duplicate blueprint name '{name}' conflicts with '{other}'"
+msgstr "Имя проекта «{name}» конфликтует с «{other}»"
+
+#: src/gold_forge/blueprint.py:652
+#, python-brace-format
+msgid "in '{directory}' and '{other_directory}'"
+msgstr "в каталогах «{directory}» и «{other_directory}»"
+
+#: src/gold_forge/blueprint.py:677
+#, python-brace-format
+msgid "Cannot read blueprints directory '{blueprints_root}': {reason}"
+msgstr "Не удалось прочитать каталог проектов «{blueprints_root}»: {reason}"
+
+#: src/gold_forge/build.py:93
+msgid "Prepared sources belong to a different build"
+msgstr "Исходный код подготовлен для другой сборки"
+
+#: src/gold_forge/build.py:98
+#, python-brace-format
+msgid "Prepared sources do not match patch: {file}"
+msgstr "Подготовленный исходный код не соответствует патчу {file}"
+
+#: src/gold_forge/build.py:143
+msgid "Build cancelled"
+msgstr "Сборка отменена"
+
+#: src/gold_forge/build.py:145 src/gold_forge/build.py:493
+#, python-brace-format
+msgid "Build failed: {error}"
+msgstr "Ошибка сборки: {error}"
+
+#: src/gold_forge/build.py:182
+#, python-brace-format
+msgid "{operation} timed out after {seconds} second"
+msgid_plural "{operation} timed out after {seconds} seconds"
+msgstr[0] "Операция «{operation}» не завершилась за {seconds} секунду"
+msgstr[1] "Операция «{operation}» не завершилась за {seconds} секунды"
+msgstr[2] "Операция «{operation}» не завершилась за {seconds} секунд"
+
+#: src/gold_forge/build.py:224 src/gold_forge/build.py:245
+#, python-brace-format
+msgid "{stage} failed: {error}"
+msgstr "Ошибка на этапе «{stage}»: {error}"
+
+#: src/gold_forge/build.py:257
+msgid "Cannot read command output because the pipe is missing"
+msgstr "Не удалось прочитать вывод команды. Канал вывода не создан."
+
+#: src/gold_forge/build.py:274
+#, python-brace-format
+msgid "{command} {action} failed with exit code {status}"
+msgstr "Команда {command} {action} завершилась с кодом ошибки {status}"
+
+#: src/gold_forge/build.py:287
+#, python-brace-format
+msgid "Fetching {path}"
+msgstr "Загрузка {path}"
+
+#: src/gold_forge/build.py:297
+msgid ""
+"The source tree already contains 'deps'. The deps/ path is reserved for [build.repositories] and "
+"[build.downloads]."
+msgstr ""
+"В исходном коде уже есть каталог 'deps'. Путь deps/ зарезервирован для [build.repositories] и "
+"[build.downloads]."
+
+#: src/gold_forge/build.py:302 src/gold_forge/build.py:316
+#, python-brace-format
+msgid "Fetching {name}"
+msgstr "Загрузка {name}"
+
+#: src/gold_forge/build.py:326
+msgid "Fetching sources"
+msgstr "Загрузка исходного кода"
+
+#: src/gold_forge/build.py:344
+msgid "Checking out sources"
+msgstr "Переключение на версию"
+
+#: src/gold_forge/build.py:362
+msgid "Cleaning up workspace"
+msgstr "Очистка рабочего каталога"
+
+#: src/gold_forge/build.py:387
+#, python-brace-format
+msgid "git apply --check failed for {name}: {detail}"
+msgstr "Ошибка git apply --check для {name}: {detail}"
+
+#: src/gold_forge/build.py:445 src/gold_forge/build.py:617 src/gold_forge/tui/patch_select.py:86
+#: src/gold_forge/tui/patch_select.py:111
+msgid "Preparing sources"
+msgstr "Подготовка исходного кода"
+
+#: src/gold_forge/build.py:449 src/gold_forge/build.py:631
+msgid "Checking patches"
+msgstr "Проверка патчей"
+
+#: src/gold_forge/build.py:460
+msgid "No build settings for this project"
+msgstr "Для этого проекта нет настроек сборки"
+
+#: src/gold_forge/build.py:463
+#, python-brace-format
+msgid "Unsupported build system: {build_system}"
+msgstr "Неподдерживаемая система сборки: {build_system}"
+
+#: src/gold_forge/build.py:504
+#, python-brace-format
+msgid "Warning: cleanup failed after publishing the build: {error}"
+msgstr "Предупреждение. После публикации сборки не удалось завершить очистку: {error}"
+
+#: src/gold_forge/build.py:522
+#, python-brace-format
+msgid "Timed out waiting for publication lock for {project}"
+msgstr "Не удалось вовремя получить блокировку для публикации проекта {project}"
+
+#: src/gold_forge/build.py:529
+#, python-brace-format
+msgid ""
+"Cannot publish build to {target}: {error}. Check permissions and close any open files in the "
+"build directory."
+msgstr ""
+"Не удалось опубликовать сборку в {target}: {error}. Проверьте права доступа и закройте открытые "
+"файлы в каталоге сборки."
+
+#: src/gold_forge/build.py:533
+#, python-brace-format
+msgid "Cannot publish build to {target}: {error}"
+msgstr "Не удалось опубликовать сборку в {target}: {error}"
+
+#: src/gold_forge/build.py:542
+#, python-brace-format
+msgid "Cannot replace linked directory: {path}"
+msgstr "Нельзя заменить каталог, на который указывает ссылка: {path}"
+
+#: src/gold_forge/build.py:545
+#, python-brace-format
+msgid "Expected a directory: {path}"
+msgstr "Ожидался каталог: {path}"
+
+#: src/gold_forge/build.py:555
+#, python-brace-format
+msgid "Cannot recover {target} from {backup}: {error}"
+msgstr "Не удалось восстановить {target} из {backup}: {error}"
+
+#: src/gold_forge/build.py:560
+#, python-brace-format
+msgid "Restored previous build to {target}"
+msgstr "Предыдущая сборка восстановлена в {target}"
+
+#: src/gold_forge/build.py:577
+#, python-brace-format
+msgid "Rollback failed, backup retained at {backup}: {error}"
+msgstr "Ошибка отката. Резервная копия сохранена в {backup}: {error}"
+
+#: src/gold_forge/build.py:586
+#, python-brace-format
+msgid "Warning: could not move the previous build at {backup}: {error}"
+msgstr "Предупреждение. Не удалось переместить предыдущую сборку из {backup}: {error}"
+
+#: src/gold_forge/build.py:602
+#, python-brace-format
+msgid "Warning: could not remove previous build {path}: {error}"
+msgstr "Предупреждение. Не удалось удалить предыдущую сборку {path}: {error}"
+
+#: src/gold_forge/build.py:607
+msgid "Removing previous build"
+msgstr "Удаление предыдущей сборки"
+
+#: src/gold_forge/build.py:624
+msgid "Copying patches"
+msgstr "Копирование патчей"
+
+#: src/gold_forge/build.py:640
+msgid "Copying prepared sources"
+msgstr "Копирование подготовленного исходного кода"
+
+#: src/gold_forge/build.py:643
+msgid "Applying patches"
+msgstr "Применение патчей"
+
+#: src/gold_forge/build.py:644
+#, python-brace-format
+msgid "Applying {patch}"
+msgstr "Применение патча {patch}"
+
+#: src/gold_forge/build.py:664
+msgid "Removing container"
+msgstr "Удаление контейнера"
+
+#: src/gold_forge/build.py:667
+msgid "Preparing container"
+msgstr "Подготовка контейнера"
+
+#: src/gold_forge/build.py:688
+msgid "Removing Docker container"
+msgstr "Удаление контейнера Docker"
+
+#: src/gold_forge/build.py:689
+msgid "Docker build"
+msgstr "Сборка в Docker"
+
+#: src/gold_forge/build.py:730
+msgid "Compiling"
+msgstr "Компиляция"
+
+#: src/gold_forge/build.py:735
+#, python-brace-format
+msgid "Configuring {system}"
+msgstr "Настройка {system}"
+
+#: src/gold_forge/build.py:739
+msgid "Collecting artifacts"
+msgstr "Сбор артефактов"
+
+#: src/gold_forge/build.py:742
+#, python-brace-format
+msgid "Optional artifact {src} not found. Skipping it."
+msgstr "Необязательный артефакт {src} не найден. Пропускаем его."
+
+#: src/gold_forge/build.py:749
+#, python-brace-format
+msgid "Invalid or duplicate artifact destination: {dest}"
+msgstr "Недопустимый или повторяющийся путь назначения артефакта: {dest}"
+
+#: src/gold_forge/build.py:758
+#, python-brace-format
+msgid "Cannot collect artifact {src}: {error}"
+msgstr "Не удалось получить артефакт {src}: {error}"
+
+#: src/gold_forge/build.py:761
+#, python-brace-format
+msgid "Missing or unsafe artifact: {src}"
+msgstr "Артефакт отсутствует или небезопасен: {src}"
+
+#: src/gold_forge/cli.py:20
+msgid "Automated build system for GoldSrc projects."
+msgstr "Система автоматической сборки проектов GoldSrc."
+
+#: src/gold_forge/cli.py:27
+#, python-format
+msgid "Directory containing project blueprints (default: %(default)s)."
+msgstr "Каталог проектов (по умолчанию %(default)s)."
+
+#: src/gold_forge/cli.py:53
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Ошибка: {error}"
+
+#: src/gold_forge/git.py:63
+msgid "Git is not installed or not available in PATH."
+msgstr "Git не установлен или недоступен через PATH."
+
+#: src/gold_forge/git.py:65
+msgid "Could not run Git."
+msgstr "Не удалось запустить Git."
+
+#: src/gold_forge/git.py:100 src/gold_forge/git.py:120
+msgid "Could not read Git configuration."
+msgstr "Не удалось прочитать конфигурацию Git."
+
+#: src/gold_forge/git.py:142
+#, python-brace-format
+msgid "The submodule name must match its path {path}"
+msgstr "Имя подмодуля должно совпадать с путём {path}"
+
+#: src/gold_forge/git.py:162
+#, python-brace-format
+msgid "Cannot check out submodule {path}"
+msgstr "Не удалось получить подмодуль {path}"
+
+#: src/gold_forge/git.py:189
+#, python-brace-format
+msgid "Cannot inspect submodule {name}"
+msgstr "Не удалось проверить подмодуль {name}"
+
+#: src/gold_forge/git.py:246
+#, python-brace-format
+msgid "Git tag lookup timed out after {seconds:g} seconds."
+msgstr "Не удалось получить теги Git за {seconds:g} с."
+
+#: src/gold_forge/git.py:251 src/gold_forge/git.py:253
+msgid "Could not retrieve tags from the repository."
+msgstr "Не удалось получить теги из репозитория."
+
+#: src/gold_forge/tui/app.py:46 src/gold_forge/tui/app.py:144
+msgid "GoldSrc Project Builder"
+msgstr "Сборка проектов GoldSrc"
+
+#: src/gold_forge/tui/app.py:74
+msgid "Language"
+msgstr "Язык"
+
+#: src/gold_forge/tui/app.py:74
+msgid "Change language"
+msgstr "Сменить язык"
+
+#: src/gold_forge/tui/app.py:138
+msgid "Search for languages…"
+msgstr "Поиск языка…"
+
+#: src/gold_forge/tui/app.py:154
+msgid "Could not save preferences."
+msgstr "Не удалось сохранить настройки."
+
+#: src/gold_forge/tui/app.py:185
+msgid "Run GoldForge in an interactive terminal with stdin and stdout connected to a TTY."
+msgstr "Запустите GoldForge в интерактивном терминале. Потоки stdin и stdout должны быть подключены к TTY."
+
+#: src/gold_forge/tui/build_progress.py:32
+msgid "Build Progress"
+msgstr "Ход сборки"
+
+#: src/gold_forge/tui/build_progress.py:36 src/gold_forge/tui/build_progress.py:64
+#: src/gold_forge/tui/build_progress.py:79
+msgid "Stop"
+msgstr "Остановить"
+
+#: src/gold_forge/tui/build_progress.py:37 src/gold_forge/tui/build_progress.py:63
+#: src/gold_forge/tui/patch_select.py:64 src/gold_forge/tui/patch_select.py:95
+#: src/gold_forge/tui/project_select.py:99 src/gold_forge/tui/project_select.py:100
+#: src/gold_forge/tui/project_select.py:145 src/gold_forge/tui/version_select.py:52
+#: src/gold_forge/tui/version_select.py:94 src/gold_forge/tui/wizard.py:35
+msgid "Quit"
+msgstr "Выход"
+
+#: src/gold_forge/tui/build_progress.py:46 src/gold_forge/tui/build_progress.py:58
+msgid "Starting build…"
+msgstr "Запуск сборки…"
+
+#: src/gold_forge/tui/build_progress.py:56 src/gold_forge/tui/build_progress.py:78
+msgid "Status"
+msgstr "Состояние"
+
+#: src/gold_forge/tui/build_progress.py:65 src/gold_forge/tui/patch_select.py:96
+#: src/gold_forge/tui/version_select.py:95 src/gold_forge/tui/wizard.py:37
+msgid "< Back"
+msgstr "< Назад"
+
+#: src/gold_forge/tui/build_progress.py:66 src/gold_forge/tui/build_progress.py:80
+msgid "Finish"
+msgstr "Готово"
+
+#: src/gold_forge/tui/build_progress.py:77
+msgid "Build log"
+msgstr "Журнал сборки"
+
+#: src/gold_forge/tui/build_progress.py:96
+msgid "Stopping…"
+msgstr "Остановка…"
+
+#: src/gold_forge/tui/build_progress.py:154
+msgid "Build failed"
+msgstr "Ошибка сборки"
+
+#: src/gold_forge/tui/build_progress.py:156
+msgid "Build completed successfully"
+msgstr "Сборка успешно завершена"
+
+#: src/gold_forge/tui/build_progress.py:166
+#, python-brace-format
+msgid "Artifacts: {artifacts_dir}"
+msgstr "Артефакты: {artifacts_dir}"
+
+#: src/gold_forge/tui/build_progress.py:170
+#, python-brace-format
+msgid "Log file: {log_path}"
+msgstr "Лог-файл: {log_path}"
+
+#: src/gold_forge/tui/header.py:22
+#, python-brace-format
+msgid "Step {step} of 4: {title}"
+msgstr "Шаг {step} из 4: {title}"
+
+#: src/gold_forge/tui/patch_select.py:59
+msgid "Select Patches"
+msgstr "Выбор патчей"
+
+#: src/gold_forge/tui/patch_select.py:63 src/gold_forge/tui/version_select.py:51
+msgid "Back"
+msgstr "Назад"
+
+#: src/gold_forge/tui/patch_select.py:79 src/gold_forge/tui/project_select.py:147
+#: src/gold_forge/tui/version_select.py:96 src/gold_forge/tui/wizard.py:39
+msgid "Next >"
+msgstr "Далее >"
+
+#: src/gold_forge/tui/patch_select.py:107 src/gold_forge/tui/patch_select.py:111
+#: src/gold_forge/tui/patch_select.py:192
+msgid "Patches"
+msgstr "Патчи"
+
+#: src/gold_forge/tui/patch_select.py:108 src/gold_forge/tui/project_select.py:226
+msgid "Details"
+msgstr "Сведения"
+
+#: src/gold_forge/tui/patch_select.py:154
+#, python-brace-format
+msgid "Author: {author}"
+msgstr "Автор: {author}"
+
+#: src/gold_forge/tui/patch_select.py:156
+#, python-brace-format
+msgid "Version: {version}"
+msgstr "Версия: {version}"
+
+#: src/gold_forge/tui/patch_select.py:158
+#, python-brace-format
+msgid "Date: {date}"
+msgstr "Дата: {date}"
+
+#: src/gold_forge/tui/patch_select.py:165
+#, python-brace-format
+msgid "Cannot check patches: {error}"
+msgstr "Не удалось проверить патчи: {error}"
+
+#: src/gold_forge/tui/patch_select.py:167
+#, python-brace-format
+msgid "No compatible patches for {source_ref}."
+msgstr "Для версии {source_ref} нет совместимых патчей."
+
+#: src/gold_forge/tui/patch_select.py:173
+msgid "Preparing sources…"
+msgstr "Подготовка исходного кода…"
+
+#: src/gold_forge/tui/project_select.py:65
+msgid "Next option"
+msgstr "Следующий вариант"
+
+#: src/gold_forge/tui/project_select.py:66
+msgid "Previous option"
+msgstr "Предыдущий вариант"
+
+#: src/gold_forge/tui/project_select.py:84
+msgid "Select"
+msgstr "Выбрать"
+
+#: src/gold_forge/tui/project_select.py:95
+msgid "Select Project"
+msgstr "Выбор проекта"
+
+#: src/gold_forge/tui/project_select.py:123 src/gold_forge/tui/project_select.py:158
+msgid "No projects found."
+msgstr "Проекты не найдены."
+
+#: src/gold_forge/tui/project_select.py:131 src/gold_forge/tui/project_select.py:160
+msgid "Projects"
+msgstr "Проекты"
+
+#: src/gold_forge/tui/project_select.py:138 src/gold_forge/tui/project_select.py:163
+#: src/gold_forge/tui/project_select.py:198
+msgid "[Copy]"
+msgstr "[Копировать]"
+
+#: src/gold_forge/tui/project_select.py:141 src/gold_forge/tui/project_select.py:162
+msgid "Copy repository URL"
+msgstr "Копировать адрес репозитория"
+
+#: src/gold_forge/tui/project_select.py:163 src/gold_forge/tui/project_select.py:193
+msgid "[Copied]"
+msgstr "[Готово]"
+
+#: src/gold_forge/tui/project_select.py:206
+#, python-brace-format
+msgid "Minimum tag: {min_tag}"
+msgstr "Минимальный тег: {min_tag}"
+
+#: src/gold_forge/tui/project_select.py:231
+#, python-brace-format
+msgid "Repository: {repo}"
+msgstr "Репозиторий: {repo}"
+
+#: src/gold_forge/tui/project_select.py:235
+msgid "(No description provided)"
+msgstr "(Нет описания)"
+
+#: src/gold_forge/tui/version_select.py:47
+msgid "Select Source Version"
+msgstr "Выбор версии исходного кода"
+
+#: src/gold_forge/tui/version_select.py:61 src/gold_forge/tui/version_select.py:109
+msgid "Release tag"
+msgstr "Тег релиза"
+
+#: src/gold_forge/tui/version_select.py:62 src/gold_forge/tui/version_select.py:110
+msgid "Commit or branch"
+msgstr "Коммит или ветка"
+
+#: src/gold_forge/tui/version_select.py:64 src/gold_forge/tui/version_select.py:65
+#: src/gold_forge/tui/version_select.py:113 src/gold_forge/tui/version_select.py:117
+#: src/gold_forge/tui/version_select.py:211 src/gold_forge/tui/version_select.py:220
+msgid "Select a tag"
+msgstr "Выберите тег"
+
+#: src/gold_forge/tui/version_select.py:71 src/gold_forge/tui/version_select.py:111
+msgid "Enter a commit hash or branch name…"
+msgstr "Введите хеш коммита или имя ветки…"
+
+#: src/gold_forge/tui/version_select.py:90 src/gold_forge/tui/version_select.py:112
+msgid "Retry"
+msgstr "Повторить"
+
+#: src/gold_forge/tui/version_select.py:106
+#, python-brace-format
+msgid "Default revision ({source_ref})"
+msgstr "По умолчанию ({source_ref})"
+
+#: src/gold_forge/tui/version_select.py:115 src/gold_forge/tui/version_select.py:146
+msgid "Loading tags..."
+msgstr "Загрузка тегов…"
+
+#: src/gold_forge/tui/version_select.py:176
+#, python-brace-format
+msgid "Release tag (minimum {minimum}):"
+msgstr "Тег релиза (от {minimum}):"
+
+#: src/gold_forge/tui/version_select.py:179
+msgid "Release tag:"
+msgstr "Тег релиза:"
+
+#: src/gold_forge/tui/version_select.py:196
+msgid "Invalid branch or commit"
+msgstr "Недопустимая ветка или коммит"
+
+#: src/gold_forge/tui/version_select.py:198
+msgid "Commit or branch:"
+msgstr "Коммит или ветка:"
+
+#: src/gold_forge/tui/version_select.py:222
+#, python-brace-format
+msgid "No matching tags at or above {minimum}."
+msgstr "Нет подходящих тегов версии {minimum} или новее."
+
+#: src/gold_forge/tui/version_select.py:224
+msgid "No tags found."
+msgstr "Теги не найдены."
+
+#~ msgid "ID: {name}"
+#~ msgstr "Код: {name}"
+
+#~ msgid "Revision: {source_ref}"
+#~ msgstr "Версия: {source_ref}"

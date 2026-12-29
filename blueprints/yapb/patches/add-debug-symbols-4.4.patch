@@ -1,0 +1,6 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -70,2 +70,3 @@
+     if(NOT CMAKE_BUILD_TYPE MATCHES "Debug")
++        target_compile_options(yapb PRIVATE -ggdb)
+         target_compile_options(yapb PRIVATE -funroll-loops -fomit-frame-pointer -fno-stack-protector -fvisibility=hidden -fvisibility-inlines-hidden)

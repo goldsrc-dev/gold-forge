@@ -1,0 +1,10 @@
+diff --git a/reapi/CMakeLists.txt b/reapi/CMakeLists.txt
+--- a/reapi/CMakeLists.txt
++++ b/reapi/CMakeLists.txt
+@@ -22,5 +22,5 @@
+ 
+ option(DEBUG "Build with debug information." OFF)
+-option(USE_STATIC_LIBSTDC "Enables static linking libstdc++." OFF)
++option(USE_STATIC_LIBSTDC "Enables static linking libstdc++." ON)
+ 
+ set(CMAKE_CXX_STANDARD 14)

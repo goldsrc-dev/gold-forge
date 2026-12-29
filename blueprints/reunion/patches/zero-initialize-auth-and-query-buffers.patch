@@ -1,0 +1,23 @@
+diff --git a/reunion/src/client_auth.cpp b/reunion/src/client_auth.cpp
+--- a/reunion/src/client_auth.cpp
++++ b/reunion/src/client_auth.cpp
+@@ -60,3 +60,3 @@ void SaltSteamId(authdata_t* authdata) {
+ 	// This makes impossible to substitute exact id if you know only old, not hashed id
+-	byte buf[MAX_HASHDATA_LEN];
++	byte buf[MAX_HASHDATA_LEN] = {};
+ 	CSizeBuf szbuf(buf, sizeof buf);
+diff --git a/reunion/src/server_info.cpp b/reunion/src/server_info.cpp
+--- a/reunion/src/server_info.cpp
++++ b/reunion/src/server_info.cpp
+@@ -216,4 +216,4 @@
+ void CServerInfo::sendQueryChallenge(const netadr_t& to)
+ {
+-	uint8 buf[16];
++	uint8 buf[16] = {};
+ 	CSizeBuf szbuf(buf, sizeof buf);
+@@ -259,4 +259,4 @@
+ void CServerInfo::sendEmptyPlayersList(const netadr_t& to)
+ {
+-	uint8 buf[16];
++	uint8 buf[16] = {};
+ 	CSizeBuf szbuf(buf, sizeof buf);

@@ -1,0 +1,25 @@
+diff --git a/rehlds/CMakeLists.txt b/rehlds/CMakeLists.txt
+index 2771c2d..3f42d73 100644
+--- a/rehlds/CMakeLists.txt
++++ b/rehlds/CMakeLists.txt
+@@ -73,7 +73,7 @@ else()
+ 
+ 	# Check if not Clang compiler
+ 	if (NOT "$ENV{CXX}" MATCHES "clang")
+-		set(COMPILE_FLAGS "${COMPILE_FLAGS} -fno-plt -Wno-unused-but-set-variable")
++		set(COMPILE_FLAGS "${COMPILE_FLAGS} -Wno-unused-but-set-variable")
+ 
+ 		# GCC >= 8.3
+ 		if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 8.0)
+diff --git a/rehlds/HLTV/Proxy/CMakeLists.txt b/rehlds/HLTV/Proxy/CMakeLists.txt
+index 5a19dc7..63097ca 100644
+--- a/rehlds/HLTV/Proxy/CMakeLists.txt
++++ b/rehlds/HLTV/Proxy/CMakeLists.txt
+@@ -42,7 +42,6 @@ else()
+ 	if ("$ENV{CXX}" MATCHES "clang")
+ 		set(COMPILE_FLAGS "${COMPILE_FLAGS} -Wno-unused-private-field")
+ 	else()
+-		set(COMPILE_FLAGS "${COMPILE_FLAGS} -fno-plt")
+ 
+ 		# GCC >= 8.3
+ 		if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 8.0)

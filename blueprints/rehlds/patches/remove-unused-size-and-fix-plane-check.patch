@@ -1,0 +1,42 @@
+diff --git a/rehlds/HLTV/common/NetChannel.cpp b/rehlds/HLTV/common/NetChannel.cpp
+index 104ff5d..254ce91 100644
+--- a/rehlds/HLTV/common/NetChannel.cpp
++++ b/rehlds/HLTV/common/NetChannel.cpp
+@@ -605,14 +605,10 @@ NetChannel::fragbuf_t *NetChannel::FindBufferById(fragbuf_t **pplist, int id, bo
+ 
+ bool NetChannel::CheckForCompletion(int stream, int intotalbuffers)
+ {
+-	int c;
+-	int size;
++	int c = 0;
+ 	int id;
+ 	fragbuf_t *p;
+ 
+-	size = 0;
+-	c = 0;
+-
+ 	if (stream != FRAG_NORMAL_STREAM && stream != FRAG_FILE_STREAM) {
+ 		m_System->DPrintf("ERROR! NetChannel::CheckForCompletion: invalid stream number %i.\n");
+ 		return false;
+@@ -625,7 +621,6 @@ bool NetChannel::CheckForCompletion(int stream, int intotalbuffers)
+ 
+ 	while (p)
+ 	{
+-		size += p->size;
+ 		c++;
+ 
+ 		id = FRAG_GETID(p->bufferId);
+diff --git a/rehlds/engine/mathlib_sse.cpp b/rehlds/engine/mathlib_sse.cpp
+index 394b103..8e02d4f 100644
+--- a/rehlds/engine/mathlib_sse.cpp
++++ b/rehlds/engine/mathlib_sse.cpp
+@@ -164,8 +164,7 @@ int BoxOnPlaneSide(vec_t *emins, vec_t *emaxs, mplane_t *p)
+ 		break;
+ 	default:
+ 		BOPS_Error();
+-		dist1 = dist2 = 0.0;
+-		break;
++		return 0;
+ 	}
+ 
+ 	dist1 = _DotProduct(p->normal, d1);

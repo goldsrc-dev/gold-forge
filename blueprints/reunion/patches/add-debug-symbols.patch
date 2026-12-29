@@ -1,0 +1,16 @@
+diff --git a/reunion/CMakeLists.txt b/reunion/CMakeLists.txt
+--- a/reunion/CMakeLists.txt
++++ b/reunion/CMakeLists.txt
+@@ -32,3 +32,3 @@
+ set(COMPILE_FLAGS "-m32 -U_FORTIFY_SOURCE")
+-set(LINK_FLAGS "-m32 -s")
++set(LINK_FLAGS "-m32 -ggdb")
+ 
+@@ -40,5 +40,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -s -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -s -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()

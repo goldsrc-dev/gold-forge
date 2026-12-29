@@ -1,0 +1,88 @@
+diff --git a/rehlds/CMakeLists.txt b/rehlds/CMakeLists.txt
+--- a/rehlds/CMakeLists.txt
++++ b/rehlds/CMakeLists.txt
+@@ -41,5 +41,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/dedicated/CMakeLists.txt b/rehlds/dedicated/CMakeLists.txt
+--- a/rehlds/dedicated/CMakeLists.txt
++++ b/rehlds/dedicated/CMakeLists.txt
+@@ -31,5 +31,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/filesystem/FileSystem_Stdio/CMakeLists.txt b/rehlds/filesystem/FileSystem_Stdio/CMakeLists.txt
+--- a/rehlds/filesystem/FileSystem_Stdio/CMakeLists.txt
++++ b/rehlds/filesystem/FileSystem_Stdio/CMakeLists.txt
+@@ -17,5 +17,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/HLTV/Console/CMakeLists.txt b/rehlds/HLTV/Console/CMakeLists.txt
+--- a/rehlds/HLTV/Console/CMakeLists.txt
++++ b/rehlds/HLTV/Console/CMakeLists.txt
+@@ -31,5 +31,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/HLTV/Core/CMakeLists.txt b/rehlds/HLTV/Core/CMakeLists.txt
+--- a/rehlds/HLTV/Core/CMakeLists.txt
++++ b/rehlds/HLTV/Core/CMakeLists.txt
+@@ -17,5 +17,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/HLTV/DemoPlayer/CMakeLists.txt b/rehlds/HLTV/DemoPlayer/CMakeLists.txt
+--- a/rehlds/HLTV/DemoPlayer/CMakeLists.txt
++++ b/rehlds/HLTV/DemoPlayer/CMakeLists.txt
+@@ -17,5 +17,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/HLTV/Director/CMakeLists.txt b/rehlds/HLTV/Director/CMakeLists.txt
+--- a/rehlds/HLTV/Director/CMakeLists.txt
++++ b/rehlds/HLTV/Director/CMakeLists.txt
+@@ -17,5 +17,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
+diff --git a/rehlds/HLTV/Proxy/CMakeLists.txt b/rehlds/HLTV/Proxy/CMakeLists.txt
+--- a/rehlds/HLTV/Proxy/CMakeLists.txt
++++ b/rehlds/HLTV/Proxy/CMakeLists.txt
+@@ -17,5 +17,5 @@
+ if (DEBUG)
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g3 -O3 -ggdb")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -O3 -ggdb")
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()

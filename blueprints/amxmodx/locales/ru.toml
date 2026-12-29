@@ -1,0 +1,34 @@
+[project]
+description = "Плагин Metamod. Позволяет запускать плагины на языке Pawn."
+
+[patches."remove-template-argument-from-stacklinked.patch"]
+title = "Убрать <T> в конструкторе StackLinked"
+description = "В AMTL конструктор объявлен как StackLinked<T>. Патч убирает лишнее <T>, чтобы предупреждение компилятора не прерывало сборку."
+
+[patches."avoid-returning-local-addresses-in-sqlite.patch"]
+title = "Устранить предупреждения при сборке SQLite"
+description = "SQLite хранит результаты отдельно от временных буферов. Компилятор больше не выдаёт предупреждение о возврате адреса локальной переменной (-Wreturn-local-addr)."
+
+[patches."link-libstdcxx-statically.patch"]
+title = "Статическая компоновка с libstdc++"
+description = "Встраивает libstdc++ в модуль, чтобы для запуска не требовалась конкретная версия системной библиотеки."
+
+[patches."enable-pic.patch"]
+title = "Включить позиционно-независимый код"
+description = "Включает генерацию позиционно-независимого кода (PIC) и устраняет некоторые предупреждения компилятора."
+
+[patches."apply-cflags-and-cxxflags.patch"]
+title = "Разделить настройки компиляции C и C++"
+description = "Компилятор берёт флаги из манифеста CFLAGS для C и CXXFLAGS для C++."
+
+[patches."adjust-client-message-format-and-length.patch"]
+title = "Исправить сообщения по центру экрана"
+description = "Начиная со сборки AMXX 5260, старые non-Steam клиенты CS 1.6 при вызове client_print с параметром print_center показывают %s вместо сообщения. Патч устраняет эту проблему - текст отображается корректно на всех клиентах."
+
+[patches."enable-native-cpu-optimization.patch"]
+title = "Оптимизировать под текущий процессор"
+description = "Добавляет флаг компилятора -march=native. Включайте это, если собираете проект на той же машине, где запускаете сервер: это может повысить производительность."
+
+[patches."add-debug-symbols.patch"]
+title = "Добавить отладочные символы для GDB"
+description = "При сборке с флагом -ggdb отладчик GDB может показать строку кода, на которой произошёл сбой. Отладочные символы могут увеличить размер бинарного файла."

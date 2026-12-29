@@ -1,0 +1,170 @@
+[project]
+name = "regamedll_cs"
+title = "ReGameDLL_CS"
+source_url = "https://github.com/rehlds/ReGameDLL_CS.git"
+source_ref = "master"
+min_tag = "5.15.0.457"
+description = "An enhanced server-side game library for Counter-Strike 1.6 with bug fixes, configuration options and an extended API."
+
+[build]
+build_system = "cmake"
+cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-Wno-deprecated"]
+default_cflags = "-m32 -O3 -fno-strict-aliasing"
+default_cxxflags = "-m32 -O3 -fno-strict-aliasing -Wno-overloaded-virtual"
+
+# Before 5.20.0.498 the CMake project lived entirely under regamedll/.
+pre_build = [
+    "if [ ! -f CMakeLists.txt ]; then",
+    '''    printf '%s\n' 'cmake_minimum_required(VERSION 3.1)' 'project(regamedll CXX)' 'add_subdirectory(regamedll)' > CMakeLists.txt''',
+    "fi",
+]
+
+[build.artifacts]
+"build/regamedll/cs.so" = "dlls/cs.so"
+"dist/game.cfg" = "game.cfg"
+"dist/game_init.cfg" = "game_init.cfg"
+"dist/delta.lst" = { path = "delta.lst", optional = true }
+
+[[patches]]
+file = "link-gcc-runtimes-statically.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Static linking with libgcc and libstdc++"
+description = "Embeds libgcc and libstdc++ in the module so it can run without specific versions of these libraries installed on the system."
+
+[[patches]]
+file = "remove-fno-plt.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Fix the R_386_GOT32X error"
+description = "Removes the -fno-plt compiler flag to fix the R_386_GOT32X linker error."
+
+[[patches]]
+file = "remove-aelf32-dependency-5.15.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Remove the aelf32 dependency"
+description = "Stops linking against aelf32 and removes the asmlib.h include."
+
+[[patches]]
+file = "enable-pic-5.20.0.498.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "enable-pic-5.20.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "enable-pic-5.28.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "enable-pic-5.30.0.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "enable-pic.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Enable position-independent code"
+description = "Enables position-independent code (PIC) generation and eliminates some compiler warnings."
+
+[[patches]]
+file = "restore-classic-bullet-spread.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Restore classic bullet spread"
+description = "When firing bursts with the AK-47, M4A1 and other weapons, bullet spread once again changes in steps (as it did before commit https://github.com/rehlds/ReGameDLL_CS/commit/667242fadd431eb0344d12a16847204d10fcad78)"
+
+[[patches]]
+file = "enable-native-cpu-optimization-5.15.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "enable-native-cpu-optimization-5.20.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-23"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols-5.15.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols-5.20.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols-5.28.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols-5.30.0.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-27"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false

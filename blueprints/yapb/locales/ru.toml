@@ -1,0 +1,30 @@
+[project]
+description = "Боты для серверов Counter-Strike 1.6 и Condition Zero на базе POD-Bot."
+
+[patches."copy-indices-in-deque-move-constructor.patch"]
+title = "Устранить ошибку компиляции Deque в crlib"
+description = "Из-за попытки вызвать индексы как функции сборка crlib прерывается. Патч исправляет конструктор deque, чтобы он копировал значения обоих индексов."
+
+[patches."link-gcc-runtimes-statically-4.4.patch"]
+title = "Статическая компоновка с libgcc и libstdc++"
+description = "Встраивает libgcc и libstdc++ в модуль, чтобы для запуска не требовались конкретные версии системных библиотек."
+
+[patches."link-gcc-runtimes-statically.patch"]
+title = "Статическая компоновка с libgcc и libstdc++"
+description = "Встраивает libgcc и libstdc++ в модуль, чтобы для запуска не требовались конкретные версии системных библиотек."
+
+[patches."enable-native-cpu-optimization-4.4.patch"]
+title = "Оптимизировать под текущий процессор"
+description = "Добавляет флаг компилятора -march=native. Включайте это, если собираете проект на той же машине, где запускаете сервер: это может повысить производительность."
+
+[patches."enable-native-cpu-optimization.patch"]
+title = "Оптимизировать под текущий процессор"
+description = "Включает параметр CMake YAPB_NATIVE. Включайте это, если собираете проект на той же машине, где запускаете сервер: это может повысить производительность."
+
+[patches."add-debug-symbols-4.4.patch"]
+title = "Добавить отладочные символы для GDB"
+description = "При сборке с флагом -ggdb отладчик GDB может показать строку кода, на которой произошёл сбой. Отладочные символы могут увеличить размер бинарного файла."
+
+[patches."add-debug-symbols.patch"]
+title = "Добавить отладочные символы для GDB"
+description = "При сборке с флагом -ggdb отладчик GDB может показать строку кода, на которой произошёл сбой. Отладочные символы могут увеличить размер бинарного файла."

@@ -1,0 +1,97 @@
+# Auto-detect text files and normalize line endings to LF on commit
+#   Matches the root EditorConfig setting: end_of_line = lf
+*                      text=auto eol=lf
+
+# Byte-compiled / optimized / DLL files
+*.dll                  binary
+*.dylib                binary
+*.exe                  binary
+*.pyc                  binary export-ignore
+*.pyd                  binary
+*.pyo                  binary export-ignore
+*.pyz                  binary
+
+# C extensions
+*.so                   binary
+
+# Configuration files
+*.cfg                  text eol=lf
+*.ini                  text eol=lf
+.editorconfig          text eol=lf
+.gitattributes         text eol=lf
+.gitignore             text eol=lf
+.python-version        text eol=lf
+LICENSE                text eol=lf
+
+# Cython
+*.pxd                  text eol=lf diff=python
+*.pxi                  text eol=lf diff=python
+*.pyx                  text eol=lf diff=python
+
+# Database & Serialized data
+*.db                   binary
+*.p                    binary
+*.pickle               binary
+*.pkl                  binary
+*.sqlite               binary
+*.sqlite3              binary
+
+# Diff / Patch
+*.diff                 text eol=lf
+*.patch                text eol=lf
+
+# Distribution / packaging & Lockfiles
+#   Reproducible lockfiles tracked in version control
+Pipfile.lock           text eol=lf
+package-lock.json      text eol=lf
+pdm.lock               text eol=lf
+poetry.lock            text eol=lf
+uv.lock                text eol=lf
+
+# JSON
+*.json                 text eol=lf
+*.json5                text eol=lf
+
+# Jupyter Notebook
+*.ipynb                text eol=lf
+
+# Markdown / Documentation
+*.md                   text eol=lf diff=markdown
+*.mdx                  text eol=lf diff=markdown
+*.rst                  text eol=lf
+*.txt                  text eol=lf
+
+# PyInstaller
+*.manifest             text eol=lf
+*.spec                 text eol=lf diff=python
+
+# Python source files
+*.py                   text eol=lf diff=python
+*.py3                  text eol=lf diff=python
+*.pyi                  text eol=lf diff=python
+*.pyw                  text eol=lf diff=python
+
+# Shell scripts
+#   Shell scripts must strictly use LF line endings to avoid syntax errors on Unix
+*.bash                 text eol=lf
+*.sh                   text eol=lf
+*.zsh                  text eol=lf
+
+# TOML
+*.toml                 text eol=lf
+
+# Translations / Localization
+#   Compiled translation files (.mo) are binary; source templates (.po, .pot) are text
+*.mo                   binary
+*.po                   text eol=lf
+*.pot                  text eol=lf
+
+# Windows scripts
+#   Windows command prompt batch scripts require CRLF line endings
+*.bat                  text eol=crlf
+*.cmd                  text eol=crlf
+*.ps1                  text eol=lf
+
+# YAML
+*.yaml                 text eol=lf
+*.yml                  text eol=lf

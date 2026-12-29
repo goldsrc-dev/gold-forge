@@ -1,0 +1,8 @@
+diff --git a/regamedll/CMakeLists.txt b/regamedll/CMakeLists.txt
+index 680de68..a399c93 100644
+--- a/regamedll/CMakeLists.txt
++++ b/regamedll/CMakeLists.txt
+@@ -20,2 +20,3 @@
+ cmake_minimum_required(VERSION 3.1)
++set(USE_STATIC_LIBSTDC ON CACHE BOOL "Statically link the C++ runtime")
+ project(regamedll CXX)

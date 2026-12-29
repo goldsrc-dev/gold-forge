@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitX (gitx-ws)"
+  short_description: "Smart Git workflows and secret scanning"
+  default_prompt: "Use $gitx-ws to inspect this repository and propose a commit plan without changing files or staging."

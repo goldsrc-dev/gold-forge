@@ -1,0 +1,30 @@
+[project]
+description = "Доработанный движок выделенного сервера GoldSrc с исправлениями ошибок, защитой и оптимизацией."
+
+[patches."link-gcc-runtimes-statically.patch"]
+title = "Статическая компоновка с libgcc и libstdc++"
+description = "Встраивает libgcc и libstdc++ в модуль, чтобы для запуска не требовались конкретные версии системных библиотек."
+
+[patches."remove-fno-plt.patch"]
+title = "Устранить ошибку R_386_GOT32X"
+description = "Убирает флаг компилятора -fno-plt и исправляет ошибку R_386_GOT32X при компоновке."
+
+[patches."enable-pic.patch"]
+title = "Включить позиционно-независимый код"
+description = "Включает генерацию позиционно-независимого кода (PIC) и устраняет некоторые предупреждения компилятора."
+
+[patches."enable-auto-lto-for-hltv.patch"]
+title = "Распараллелить оптимизацию HLTV"
+description = "Добавляет флаг -flto=auto, позволяя GCC 10 и новее использовать несколько ядер для оптимизации кода на этапе компоновки."
+
+[patches."remove-unused-size-and-fix-plane-check.patch"]
+title = "Устранить предупреждения в NetChannel и BoxOnPlaneSide"
+description = "Убирает ненужный подсчёт и добавляет безопасный выход из функции при ошибках в расчётах."
+
+[patches."enable-native-cpu-optimization.patch"]
+title = "Оптимизировать под текущий процессор"
+description = "Добавляет флаг компилятора -march=native. Включайте это, если собираете проект на той же машине, где запускаете сервер: это может повысить производительность."
+
+[patches."add-debug-symbols.patch"]
+title = "Добавить отладочные символы для GDB"
+description = "При сборке с флагом -ggdb отладчик GDB может показать строку кода, на которой произошёл сбой. Отладочные символы могут увеличить размер бинарного файла."
