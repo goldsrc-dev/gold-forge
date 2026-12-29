@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,6 +14,7 @@ concurrency:
 
 jobs:
   ci:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
 
   version:
@@ -36,16 +38,28 @@ jobs:
         id: psr
         run: |
           if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
-            echo "main has advanced since this push. Skipping release."
+            echo "main has advanced since this run started. Skipping release."
             echo "released=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
-          # Keep the initial version local to the runner.
+          psr=(uvx --from python-semantic-release==10.7.0 semantic-release version --no-push)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if [[ "$(uv version --short)" != 0.1.0 || -n "$(git tag --list 'v[0-9]*')" ]]; then
+              echo "::error::Manual dispatch is only for the first v0.1.0 release."
+              exit 1
+            fi
+            # With no tags PSR starts at 0.0.0. Keep the existing project version.
+            "${psr[@]}" --minor --skip-build
+            git tag --points-at HEAD --list v0.1.0 | grep -Fx v0.1.0
+            exit 0
+          fi
+
+          # Until the first release, use the root commit as a local baseline.
           if ! git show-ref --verify --quiet refs/tags/v0.1.0; then
             git tag v0.1.0 961a9f8fe2ec1f173c18554a5aecf6f6659d54d9
           fi
-          uvx --from python-semantic-release==10.7.0 semantic-release version --no-push
+          "${psr[@]}"
       - name: Push the release commit and tag together
         if: steps.psr.outputs.released == 'true'
         env:
