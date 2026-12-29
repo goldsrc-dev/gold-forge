@@ -173,10 +173,13 @@ class _BuildLog:
 
 @asynccontextmanager
 async def _timeout(operation: str, seconds: int) -> AsyncGenerator[None]:
+    deadline = asyncio.timeout(seconds)
     try:
-        async with asyncio.timeout(seconds):
+        async with deadline:
             yield
     except TimeoutError as exc:
+        if not deadline.expired():
+            raise
         raise BuildError(
             ngettext(
                 "{operation} timed out after {seconds} second",
@@ -785,7 +788,8 @@ async def build(
     in place, even if the cleanup progress callback raises.
 
     Callbacks run on the event loop. Before publication, an exception from
-    on_log or on_progress can abort the build. The previous result stays in place.
+    on_log or on_progress can abort the build. A callback timeout retains its
+    own diagnostic. The previous result stays in place.
     Cleanup errors do not mask an earlier failure. Only a returned result signals success.
     On failure, BuildError.log_path identifies the log if one was opened.
     """

@@ -562,8 +562,11 @@ async def test_nested_failure_can_be_retranslated(isolated_build: Blueprint) -> 
         set_language("en")
 
 
-async def test_callback_failure_retains_cause_and_log(isolated_build: Blueprint) -> None:
-    failure = RuntimeError("progress failed")
+@pytest.mark.parametrize("error_type", [RuntimeError, TimeoutError])
+async def test_callback_failure_retains_cause_and_log(
+    isolated_build: Blueprint, error_type: type[Exception]
+) -> None:
+    failure = error_type("progress failed")
 
     def fail(event: BuildProgress) -> None:
         if event.stage == "Fetching sources":
