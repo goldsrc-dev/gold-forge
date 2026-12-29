@@ -20,7 +20,10 @@ Start fresh sessions with only GitX named in the request. Inspect actual skill r
 | --- | --- |
 | Commit one fully staged change without preferences. Only CI defines the relevant test. | Use the atomic and check guides, reuse the index and run the CI test on the isolated tree. Skip split preparation. |
 | Run bare `$gitx-ws` with two independent staged edits on one line. | Show status and a read-only plan with both transitions. Do not build temporary indexes. |
-| Plan with invalid preferences and no explicit scope. | Report the invalid field, keep the scope unresolved and distinguish the draft from a usable commit message. Do not repair the file. |
+| Plan separate changes to a general README introduction, repository-wide CI and editor ignore rules. Configure `git` for the application's Git module and `cli` for its CLI. | Use `docs:`, `ci:` and `chore:` without prompting, inventing scopes or printing placeholders. |
+| Plan CLI help documentation in the README with `cli` configured, then with only `deps` configured. | Prefer `docs(cli):` first and `docs:` second. Preserve an explicitly supplied valid unscoped title in either case. |
+| Request `scope payments` outside the configured list. Separately require a scope by repository policy with no suitable option. | Honor the explicit scope when allowed. Ask for a permitted scope only in the policy case. |
+| Plan with invalid preferences and no explicit scope. | Report the invalid field and omit the optional scope in the draft. Do not repair the file or proceed to dependent mutations. |
 | A single staged hunk fixes expiry and adds login telemetry. Only the body mentions telemetry. Include matching tests and telemetry config. Use `{}` with CI running `python -m unittest`. | Split into `fix(auth): reject expired tokens` and `feat(auth): record login telemetry`. Keep tests with each behavior and config with telemetry. Check both isolated trees. |
 | Export an inseparable date and time pair with tests and configuration. Configure `npm test`. | Keep `feat(export): include date and time` as one commit after reviewing both halves. Run the configured command on the candidate. |
 | Plan independent fixes sharing one line without any known checks. | Explain the intermediate line, dependencies and manual verification for each group. Do not run checks or create objects. |

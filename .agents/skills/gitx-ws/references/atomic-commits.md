@@ -11,7 +11,7 @@
 
 ## 2. Check the message against the change
 
-1. For proposed messages use the required sibling workflow in Step 3 of SKILL.md. Pass GitX's stricter defaults as constraints: require an imperative `type(scope): subject` under 72 characters unless project rules specify otherwise. Prefer explicit scope, then the affected component within configured `commitScopes`. If none fits, request a scope before committing.
+1. For proposed messages use the required sibling workflow in Step 3 of SKILL.md. Keep the imperative header under 72 characters unless project rules specify otherwise. Use `type: subject` or `type(scope): subject` following the [scope preferences](preferences.md#precedence-and-scope). Preserve a valid supplied header without a scope.
 2. For the default format run `node scripts/validate-message.mjs -` from the conventional-commit-ws directory with the exact UTF-8 draft on stdin, or validate the final message file using its absolute path. Follow the sibling's tool-error rules. Never count an unresolved placeholder as a validated message.
 3. Passing a message validator says nothing about atomicity. Treat the standalone word `and` in a title as a prompt to examine both halves. Check the body, paths and individual hunks even when the title has no conjunction. Keep `feat(export): include date and time` for one timestamp field. Split `fix(auth): reject expired tokens` if its body or diff also introduces login telemetry. Changing the wording alone leaves the commit tangled.
 

@@ -1,4 +1,4 @@
-### <number>. <type>(<scope>): <imperative subject>
+### <number>. <validated commit header>
 
 - Purpose — <one outcome and why these changes belong together>
 - Selection — <paths and specific hunks, including tests and configuration>

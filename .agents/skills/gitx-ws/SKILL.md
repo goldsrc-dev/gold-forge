@@ -38,7 +38,7 @@ Read only matching guides. Apply these rules across workflows.
 
 1. **Required for commit messages.** Before drafting or reviewing any proposed message, including user-supplied text, read and follow [conventional-commit-ws](../conventional-commit-ws/SKILL.md) directly from this skill's directory. Use its text-only steps 3–4 for each group in plans, commits, files, scope, amend and new ship commits. GitX alone handles staging, Git operations and project checks. For amend follow [single-commit rewrite](references/amend.md) and stop.
 2. Inspect cached and working diffs separately, including deletions, renames and untracked files. Within scope select only staged edits if present, otherwise intended working edits. Flag suspicious paths. Exclude credentials and unintended artifacts.
-3. Assign every hunk to one purpose. Keep related tests and configuration together. Order dependencies first. Give conventional-commit-ws each group's diff, required scope, message constraints and any supplied text. Review the full message for atomicity. For plans validate each complete draft via stdin, repeat the [plan template](assets/commit-plan.md) per group, list leftovers once and stop.
+3. Assign every hunk to one purpose. Keep related tests and configuration together. Order dependencies first. Give conventional-commit-ws each group's diff, optional scope, message constraints and any supplied text. Review the full message for atomicity. For plans validate each complete draft via stdin, repeat the [plan template](assets/commit-plan.md) per group, list leftovers once and stop.
 4. Freeze selection before mutation. For each group choose the first match.
    - Reuse an exactly matching index.
    - For partial files or excluded staging follow [snapshot preparation and recovery](references/same-file-splitting.md), invoking the [transition CLI](scripts/prepare-transitions.py) at patch generation.
@@ -54,6 +54,6 @@ For workflow or CLI changes run [verification scenarios](references/verification
 
 - If the required sibling is unreadable, report its path and stop before staging or amending. Never substitute another skill or local formatting rules. Correct rejected messages and revalidate after any text or candidate change.
 - Report missing prerequisites. Never initialize repositories or change trust settings automatically. Allow initial commits. Require HEAD for amend and a named source branch for push, PR and ship.
-- Invalid preferences block dependent mutations except requested setup repairs. Allow diagnosis and read-only plans. Use only explicit preferences in such plans. Keep `<scope>` as an unresolved draft placeholder until supplied. Never commit a placeholder.
+- Invalid preferences block dependent mutations except requested setup repairs. Allow diagnosis and read-only plans. Use only explicit preferences in such plans. Omit unspecified optional scopes. Never commit a placeholder.
 - On failed checks, hook failure or unexpected changes stop and inspect HEAD, index and files. Recover active snapshot transactions only. Preserve hook edits and report incomplete work. Correct in-scope failures before retrying.
 - Report the last confirmed state on tool or remote failures. Verify uncertain remote effects before retrying.
