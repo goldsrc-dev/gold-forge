@@ -163,7 +163,8 @@ class PatchSelectScreen(WizardScreen):
     def _render_status(self) -> None:
         if self._error:
             text = gettext("Cannot check patches: {error}").format(error=retranslate(self._error))
-        elif self.sources:
+        elif not self._next.disabled:
+            # Preparation can finish without a checkout when no ref pattern matches
             text = gettext("No compatible patches for {source_ref}.").format(
                 source_ref=self._blueprint.project.source_ref
             )

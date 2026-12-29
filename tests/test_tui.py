@@ -663,6 +663,18 @@ async def test_copy_feedback_is_temporary(app: GoldForgeApp) -> None:
                 await pilot.pause()
 
 
+async def test_no_matching_patches_finishes_without_checkout(app: GoldForgeApp) -> None:
+    async with app.run_test() as pilot:
+        await _open_version_picker(pilot)
+        await pilot.click("#next-btn")
+        await _wait_for_screen_work(pilot, PatchSelectScreen)
+
+        status = app.screen.query_one("#patch-status", Static)
+        assert app.screen.can_view_partial(status)
+        assert "main" in str(status.content)
+        assert not app.screen.query_one("#next-btn", Button).disabled
+
+
 async def test_project_preview_shows_and_copies_repository_without_credentials(
     projects: tuple[Blueprint, Blueprint],
 ) -> None:
