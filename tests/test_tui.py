@@ -677,6 +677,7 @@ async def test_no_matching_patches_finishes_without_checkout(app: GoldForgeApp) 
 
 async def test_project_preview_shows_and_copies_repository_without_credentials(
     projects: tuple[Blueprint, Blueprint],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     url = "https://user:private-password@example.org/demo.git?token=private-token#private"
     first, second = projects
@@ -688,11 +689,18 @@ async def test_project_preview_shows_and_copies_repository_without_credentials(
         assert "https://example.org/demo.git" in str(repo.content)
         assert "user" not in str(repo.content)
         assert "private" not in str(repo.content)
+        copy = app.screen.query_one("#copy-repo-btn", Button)
+        initial_label = copy.label
+        # Keep the confirmation visible until the project changes
+        monkeypatch.setattr(app.screen, "set_timer", Mock())
         await pilot.click("#copy-repo-btn")
+        assert copy.label != initial_label
         assert app.clipboard == "https://example.org/demo.git"
         assert app.blueprints[0].project.source_url == url
 
-        await pilot.press("shift+tab", "shift+tab", "down", "tab", "tab", "enter")
+        await pilot.press("shift+tab", "shift+tab", "down")
+        assert copy.label == initial_label
+        await pilot.press("tab", "tab", "enter")
         assert app.screen.query_one("#next-btn", Button).disabled
         assert "https://example.org/addon.git" in str(repo.content)
         assert "demo.git" not in str(repo.content)

@@ -206,6 +206,9 @@ class ProjectSelectScreen(WizardScreen):
         return gettext("Minimum tag: {min_tag}").format(min_tag=project.min_tag)
 
     def _show_project(self, blueprint: Blueprint) -> None:
+        if self._copy_timer is not None:
+            self._copy_timer.stop()
+            self._reset_copy_label()
         self.query_one(PickerFrame).reveal(blueprint.project.title)
         self._render_project(blueprint)
         self.query_one(_BlueprintDetails).scroll_home(animate=False)
