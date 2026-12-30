@@ -1,0 +1,15 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -66,9 +66,8 @@
+ 	endif()
+ else()
+-	# Produce code optimized for the most common IA32/AMD64/EM64T processors.
+-	# As new processors are deployed in the marketplace, the behavior of this option will change.
++	set(LINK_FLAGS "${LINK_FLAGS} -march=native")
+ 	set(COMPILE_FLAGS "${COMPILE_FLAGS} \
+-		-mtune=generic -msse3\
++		-march=native\
+ 		-Wno-write-strings\
+ 		-fno-sized-deallocation -Wno-strict-aliasing")
+ endif()

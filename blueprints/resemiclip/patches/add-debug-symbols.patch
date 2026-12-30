@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -32,3 +32,3 @@
+ set(COMPILE_FLAGS "-m32 -U_FORTIFY_SOURCE")
+-set(LINK_FLAGS "-m32 -s")
++set(LINK_FLAGS "-m32 -ggdb")
+ 
+@@ -42,3 +42,3 @@
+ else()
+-	set(COMPILE_FLAGS "${COMPILE_FLAGS} -g0 -O3 -fno-stack-protector")
++	set(COMPILE_FLAGS "${COMPILE_FLAGS} -ggdb -O3 -fno-stack-protector")
+ endif()
