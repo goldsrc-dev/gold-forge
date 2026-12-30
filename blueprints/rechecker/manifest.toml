@@ -1,0 +1,36 @@
+[project]
+name = "rechecker"
+title = "ReChecker"
+source_url = "https://github.com/rehlds/rechecker.git"
+source_ref = "master"
+# CMake support was added after the 2.7 tag.
+min_tag = "2.7.1"
+description = "A Metamod plugin for ReHLDS that checks whether client files exist and verifies their checksums."
+
+[build]
+build_system = "cmake"
+cmake_args = ["-DCMAKE_BUILD_TYPE=Release", "-Wno-deprecated"]
+default_cflags = "-m32 -O3 -fno-strict-aliasing"
+default_cxxflags = "-m32 -O3 -fno-strict-aliasing"
+
+[build.artifacts]
+"build/rechecker_mm_i386.so" = "addons/rechecker/rechecker_mm_i386.so"
+"dist/resources.ini" = "addons/rechecker/resources.ini"
+
+[[patches]]
+file = "enable-native-cpu-optimization.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-30"
+title = "Optimize for the current CPU"
+description = "Adds the compiler flag -march=native. If you build the project on the same machine that runs the server, enabling this option may improve performance."
+enabled = false
+
+[[patches]]
+file = "add-debug-symbols.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-30"
+title = "Include debug symbols for GDB"
+description = "Compiles with -ggdb so GDB can show the source line where a crash occurred. Debug symbols can increase the size of the binary."
+enabled = false
