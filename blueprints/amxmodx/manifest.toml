@@ -78,6 +78,15 @@ title = "Use separate C and C++ flags"
 description = "Reads CFLAGS and CXXFLAGS from the manifest."
 
 [[patches]]
+file = "track-last-amxx-plugin.patch"
+author = "the_hunter"
+version = "1.0.0"
+date = "2026-12-30"
+title = "Record the last AMXX plugin name for GDB"
+description = "Stores the last called AMXX plugin filename so GDB can extract it from a core dump to pinpoint crash causes."
+enabled = false
+
+[[patches]]
 file = "adjust-client-message-format-and-length.patch"
 author = "the_hunter"
 version = "1.0.0"

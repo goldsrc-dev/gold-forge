@@ -1,0 +1,54 @@
+--- a/amxmodx/amx.cpp
++++ b/amxmodx/amx.cpp
+@@ -1636,6 +1636,17 @@
+ #define CHKSTACK()      if (stk>amx->stp) return AMX_ERR_STACKLOW
+ #define CHKHEAP()       if (hea<amx->hlw) return AMX_ERR_HEAPLOW
+ 
++// Keep the last plugin name even after a nested call returns.
++extern "C" {
++  __attribute__((visibility("default"))) const char *volatile amxx_last_plugin;
++}
++
++static inline void RecordLastPlugin(AMX *amx)
++{
++  auto plugin = g_plugins.findPluginFast(amx);
++  amxx_last_plugin = plugin ? plugin->getName() : nullptr;
++}
++
+ #if defined __GNUC__ && !(defined ASM32 || defined JIT)
+     /* GNU C version uses the "labels as values" extension to create
+      * fast "indirect threaded" interpreter.
+@@ -1782,7 +1793,7 @@
+   /* check stack/heap before starting to run */
+   CHKMARGIN();
+ 
+-  /* start running */
++  RecordLastPlugin(amx);
+   NEXT(cip);
+ 
+   op_none:
+@@ -2780,7 +2791,7 @@
+   /* check stack/heap before starting to run */
+   CHKMARGIN();
+ 
+-  /* start running */
++  RecordLastPlugin(amx);
+ #if defined ASM32 || defined JIT
+   /* either the assembler abstract machine or the JIT; both by Marc Peter */
+ 
+--- a/amxmodx/CPlugin.cpp
++++ b/amxmodx/CPlugin.cpp
+@@ -341,8 +341,13 @@
+ 	}
+ }
+ 
++extern "C" __attribute__((visibility("default"))) const char *volatile amxx_last_plugin;
++
+ CPluginMngr::CPlugin::~CPlugin()
+ {
++	if (amxx_last_plugin == getName())
++		amxx_last_plugin = nullptr;
++
+ 	unload_amxscript(&amx, &code);
+ }
+ 

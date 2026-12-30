@@ -21,6 +21,10 @@ description = "Включает генерацию позиционно-неза
 title = "Разделить настройки компиляции C и C++"
 description = "Компилятор берёт флаги из манифеста CFLAGS для C и CXXFLAGS для C++."
 
+[patches."track-last-amxx-plugin.patch"]
+title = "Сохранить имя последнего AMXX-плагина для GDB"
+description = "Позволяет GDB извлечь имя файла последнего вызванного плагина из дампа памяти — помогает определить виновника краша по core dump."
+
 [patches."adjust-client-message-format-and-length.patch"]
 title = "Исправить сообщения по центру экрана"
 description = "Начиная со сборки AMXX 5260, старые non-Steam клиенты CS 1.6 при вызове client_print с параметром print_center показывают %s вместо сообщения. Патч устраняет эту проблему - текст отображается корректно на всех клиентах."
