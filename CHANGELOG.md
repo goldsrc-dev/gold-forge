@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.1.1 (2026-12-30)
+
+### 🐛 Bug Fixes
+
+- **build** — preserve callback timeout errors ([`340841b`](https://github.com/goldsrc-dev/gold-forge/commit/340841b3aa08035dcc440cc49564d6f59dbb7062))
+- **tui** — clear copy feedback on project change ([`298d3d6`](https://github.com/goldsrc-dev/gold-forge/commit/298d3d63c38196bd71c35621a6dff97ff0d48c0d))
+- **tui** — show when no patches match the selected ref ([`cb0244c`](https://github.com/goldsrc-dev/gold-forge/commit/cb0244cb37f8f900a38934edb20c65eec8a92070))
+
 ## v0.1.0 (2026-12-29)
 
 Initial development version.
