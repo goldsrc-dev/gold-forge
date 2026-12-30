@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.0 (2026-12-30)
+
+### ✨ Features
+
+- **blueprints** — add ReSemiclip support ([`6696a09`](https://github.com/goldsrc-dev/gold-forge/commit/6696a097e9cccd524957dc5e9417243e49e8d805))
+
 ## v0.1.1 (2026-12-30)
 
 ### 🐛 Bug Fixes
