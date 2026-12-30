@@ -11,8 +11,8 @@
 +
 +static inline void RecordLastPlugin(AMX *amx)
 +{
-+  auto plugin = g_plugins.findPluginFast(amx);
-+  amxx_last_plugin = plugin ? plugin->getName() : nullptr;
++  if (auto plugin = g_plugins.findPluginFast(amx))
++    amxx_last_plugin = plugin->getName();
 +}
 +
  #if defined __GNUC__ && !(defined ASM32 || defined JIT)
