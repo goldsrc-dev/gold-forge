@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.0 (2026-12-30)
+
+### ✨ Features
+
+- **blueprints** — add ReChecker support ([`6df2dfa`](https://github.com/goldsrc-dev/gold-forge/commit/6df2dfa14d98a400eb6ba7177c92ffd75f1fa38a))
+- **blueprints** — track the last plugin called by AMX Mod X ([`4caf0fc`](https://github.com/goldsrc-dev/gold-forge/commit/4caf0fcadddd50801e6f1c4987a88113eb2fe1f3))
+
 ## v0.2.0 (2026-12-30)
 
 ### ✨ Features
