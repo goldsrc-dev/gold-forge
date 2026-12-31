@@ -35,7 +35,15 @@ BuildProgressScreen {
         display: none;
     }
 
-    &.-short #main-container, &.-short #log-view, &.-short #build-status {
+    &.-narrow #log-view, &.-narrow #build-status {
+        margin: 0 1 1 1;
+    }
+
+    &.-narrow.-tall #main-container {
+        padding: 1;
+    }
+
+    &.-wide.-short #main-container, &.-short #log-view, &.-short #build-status {
         padding: 0 2;
     }
 

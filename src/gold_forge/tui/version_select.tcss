@@ -52,7 +52,7 @@ VersionSelectScreen {
         border-title-color: $text-muted;
     }
 
-    &.-narrow #main-container {
-        padding: 0 2;
+    &.-narrow #version-picker {
+        margin: 0 1 1 1;
     }
 }

@@ -707,6 +707,20 @@ async def test_project_preview_shows_and_copies_repository_without_credentials(
         assert app.clipboard == "https://example.org/addon.git"
 
 
+async def test_narrow_action_bar_keeps_russian_labels_on_one_line(
+    projects: tuple[Blueprint, Blueprint],
+) -> None:
+    Preferences(language="ru").save()
+    app = GoldForgeApp(projects)
+    async with app.run_test(size=(32, 18)) as pilot:
+        await _open_version_picker(pilot)
+        for selector in ("#quit-btn", "#back-btn", "#next-btn"):
+            button = app.screen.query_one(selector, Button)
+            assert app.screen.can_view_entire(button)
+            lines = button.render_lines(button.region.reset_offset)
+            assert any(str(button.label) in line.text for line in lines), button.label
+
+
 async def test_failed_lookup_can_be_retried_on_narrow_screen(
     app: GoldForgeApp, tags: AsyncMock, builder: AsyncMock
 ) -> None:
