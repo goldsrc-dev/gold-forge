@@ -70,10 +70,11 @@ def remote(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     return mock
 
 
+@pytest.mark.parametrize("failure_type", [PermissionError, ValueError])
 async def test_submodule_inspection_wraps_git_launch_failure(
-    remote: AsyncMock, tmp_path: Path
+    remote: AsyncMock, tmp_path: Path, failure_type: type[Exception]
 ) -> None:
-    failure = PermissionError("private details")
+    failure = failure_type("private details")
     remote.side_effect = failure
 
     with pytest.raises(GoldForgeError, match="Git") as error:

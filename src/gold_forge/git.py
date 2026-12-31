@@ -3,7 +3,7 @@
 import asyncio
 import os
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path, PurePosixPath
 from typing import Final, NamedTuple
 from urllib.parse import urlsplit
@@ -76,17 +76,24 @@ async def _run_git(*args: str, env: dict[str, str]) -> tuple[int | None, bytes]:
             return process.returncode, stdout
     except FileNotFoundError as exc:
         raise GoldForgeError(gettext("Git is not installed or not available in PATH.")) from exc
-    except OSError as exc:
+    except (OSError, ValueError) as exc:
         raise GoldForgeError(gettext("Could not run Git.")) from exc
+
+
+def _config_entries(output: bytes) -> Iterator[tuple[bytes, bytes]]:
+    """Read git config --null --get-regexp without losing duplicate keys or multiline values."""
+    for entry in output.split(b"\0"):
+        if entry:
+            key, _, value = entry.partition(b"\n")
+            yield key, value
 
 
 def _configured_protocols(output: bytes, *, from_user: bool) -> str:
     """Apply per-transport policy before the Git fallback and built-in defaults."""
-    policies = {}
-    for entry in output.decode().split("\0"):
-        if entry:
-            key, _, value = entry.partition("\n")
-            policies[key] = value.lower()
+    try:
+        policies = {key.decode(): value.decode().lower() for key, value in _config_entries(output)}
+    except UnicodeDecodeError as exc:
+        raise GoldForgeError(gettext("Could not read Git configuration.")) from exc
     allowed = []
     for name in _PROTOCOLS:
         default = "user" if name == "file" else "always"
@@ -135,10 +142,7 @@ async def command_environment() -> dict[str, str]:
         env.pop(key, None)
     if "GIT_SSH_COMMAND" not in env and "GIT_SSH" not in env:
         env["GIT_SSH_COMMAND"] = _NONINTERACTIVE_SSH
-    try:
-        env["GIT_ALLOW_PROTOCOL"] = await _allowed_protocols(env)
-    except (OSError, ValueError) as exc:
-        raise GoldForgeError(gettext("Could not read Git configuration.")) from exc
+    env["GIT_ALLOW_PROTOCOL"] = await _allowed_protocols(env)
     return env
 
 
@@ -179,7 +183,7 @@ async def checkout_submodule(source: Path, path: str, url: str, env: dict[str, s
         path,
         env=env,
     )
-    if status:
+    if status != 0:
         raise GoldForgeError(gettext("Cannot check out submodule {path}").format(path=path))
 
 
@@ -206,7 +210,7 @@ async def checkout_submodules(
         status, entry = await _run_git(
             "-C", str(repo), "--literal-pathspecs", "ls-tree", "HEAD", "--", relative, env=env
         )
-        if status:
+        if status != 0:
             raise GoldForgeError(gettext("Cannot inspect submodule {name}").format(name=name))
         if not entry.startswith(b"160000 "):
             continue
@@ -268,8 +272,6 @@ async def _read_tag_refs(source_url: str) -> bytes:
                 seconds=_TAGS_TIMEOUT
             )
         ) from exc
-    except (OSError, ValueError) as exc:
-        raise GoldForgeError(gettext("Could not retrieve tags from the repository.")) from exc
     if status != 0:
         raise GoldForgeError(gettext("Could not retrieve tags from the repository."))
     return output
