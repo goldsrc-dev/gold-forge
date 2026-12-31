@@ -1346,6 +1346,8 @@ async def test_dependencies_are_fetched_into_deps(isolated_build: Blueprint) -> 
     assert (sdk, "sdk") in pairwise(clone.args)
     assert clone.kwargs["cwd"].name == "deps"
     assert download.args[:2] == ("curl", "-q")
+    assert "--location" in download.args
+    assert ("--proto-redir", "=https") in pairwise(download.args)
     assert ("-o", "data.tar") in pairwise(download.args)
     assert ("--", archive) in pairwise(download.args)
     assert download.kwargs["cwd"] == clone.kwargs["cwd"]

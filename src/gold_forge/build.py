@@ -368,7 +368,20 @@ async def _fetch_dependencies(
         )
     for name, url in spec.downloads.items():
         journal.progress(gettext("Fetching {name}").format(name=name))
-        await _run("curl", "-q", "-gfsS", "-o", name, "--", url, cwd=deps, log=journal.write)
+        await _run(
+            "curl",
+            "-q",
+            "-gfsS",
+            "--location",
+            "--proto-redir",
+            "=https",
+            "-o",
+            name,
+            "--",
+            url,
+            cwd=deps,
+            log=journal.write,
+        )
 
 
 async def _fetch_sources(
