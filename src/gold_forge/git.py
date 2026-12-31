@@ -185,14 +185,14 @@ async def checkout_submodule(source: Path, path: str, url: str, env: dict[str, s
         "core.autocrlf=false",
         "-c",
         "core.longpaths=true",
-        "-c",
-        f"submodule.{path}.url={url}",
+        # --config-env permits '=' in the module name
+        f"--config-env=submodule.{path}.url=GOLD_FORGE_SUBMODULE_URL",
         "submodule",
         "update",
         "--init",
         "--",
         path,
-        env=env,
+        env={**env, "GOLD_FORGE_SUBMODULE_URL": url},
     )
     if status != 0:
         raise GoldForgeError(gettext("Cannot check out submodule {path}").format(path=path))

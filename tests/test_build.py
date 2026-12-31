@@ -149,14 +149,19 @@ async def docker() -> None:
         pytest.skip("Local Docker build image required")
 
 
+@pytest.mark.parametrize("duplicate_path", [False, True])
 async def test_submodule_cannot_fall_back_to_an_undeclared_url(
-    project: Blueprint, tmp_path: Path
+    project: Blueprint, tmp_path: Path, duplicate_path: bool
 ) -> None:
     repo = tmp_path / "source"
     checkout = tmp_path / "checkout"
     await _command(
         "git", "-C", str(repo), "submodule", "add", "--name", "alias", repo.as_uri(), "lib"
     )
+    if duplicate_path:
+        modules = repo / ".gitmodules"
+        modules.write_text('[submodule "lib"]\npath = lib\n' + modules.read_text())
+        await _command("git", "-C", str(repo), "add", ".gitmodules")
     await _command(
         "git",
         "-C",
@@ -175,6 +180,26 @@ async def test_submodule_cannot_fall_back_to_an_undeclared_url(
     with pytest.raises(GoldForgeError, match="lib"):
         await git.checkout_submodules(checkout, {"lib": "https://example.org/lib"}, env)
     assert not (checkout / "lib/value").exists()
+
+
+async def test_submodule_url_override_preserves_equals_in_path(
+    project: Blueprint, tmp_path: Path, source_template: Path
+) -> None:
+    repo = tmp_path / "source"
+    command = ("git", "-C", str(repo))
+    path = "lib=core"
+    head = await _command(*command, "rev-parse", "HEAD")
+    await _command(*command, "update-index", "--add", "--cacheinfo", "160000", head, path)
+    (repo / ".gitmodules").write_text(f'[submodule "{path}"]\npath = {path}\nurl = ./missing\n')
+    await _command(*command, "add", ".gitmodules")
+    await _command(
+        *command, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", path
+    )
+
+    env = await git.command_environment()
+    await git.checkout_submodules(repo, {path: source_template.as_uri()}, env)
+
+    assert (repo / path / "value").read_bytes() == (source_template / "value").read_bytes()
 
 
 @pytest.mark.docker
