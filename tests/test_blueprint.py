@@ -743,6 +743,27 @@ def test_invalid_build_identifies_field_and_manifest(
     assert field in str(error.value)
 
 
+def test_dependency_url_preserves_explicit_port(project: dict[str, str]) -> None:
+    url = "https://[::1]:65535/sdk%20archive"
+    build = {"build_system": "cmake", "artifacts": {"a": "b"}, "downloads": {"sdk": url}}
+
+    blueprint = Blueprint.from_mapping({"project": project, "build": build})
+
+    assert blueprint.build is not None
+    assert blueprint.build.downloads == {"sdk": url}
+
+
+@pytest.mark.parametrize("host", ["example.org:bad", "example.org:65536", "bad host", "[bad"])
+def test_invalid_dependency_url_identifies_section(project: dict[str, str], host: str) -> None:
+    build = {
+        "build_system": "cmake",
+        "artifacts": {"a": "b"},
+        "downloads": {"sdk": f"https://{host}/sdk"},
+    }
+    with pytest.raises(BlueprintValidationError, match=r"build\.downloads"):
+        Blueprint.from_mapping({"project": project, "build": build})
+
+
 @pytest.mark.parametrize(
     ("first", "second"),
     [("repositories", "repositories"), ("downloads", "downloads"), ("repositories", "downloads")],

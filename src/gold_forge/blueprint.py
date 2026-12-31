@@ -282,13 +282,22 @@ class BuildSpec:
                     gettext("Invalid build.{label} path {name!r}").format(label=label, name=name)
                 )
             url = _clean_string(url, label)
-            parsed = urlsplit(url)
-            if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
-                raise ValueError(
-                    gettext("Expected an HTTPS URL without credentials in build.{label}").format(
-                        label=label
-                    )
-                )
+            error = gettext("Expected an HTTPS URL without credentials in build.{label}").format(
+                label=label
+            )
+            try:
+                parsed = urlsplit(url)
+                # urlsplit defers port validation until the port is accessed
+                _ = parsed.port
+            except ValueError as err:
+                raise ValueError(error) from err
+            if (
+                parsed.scheme != "https"
+                or not parsed.hostname
+                or parsed.username is not None
+                or any(char.isspace() for char in url)
+            ):
+                raise ValueError(error)
             entries[name] = url
         return MappingProxyType(entries)
 
