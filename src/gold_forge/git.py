@@ -205,11 +205,15 @@ async def checkout_submodules(
     env: dict[str, str],
     on_fetch: Callable[[str], None] | None = None,
 ) -> None:
-    """Fetch declared modules pinned by the selected revision, parents first.
+    """Check out declared submodules at their pinned commits, parents first.
 
-    Paths are relative to the source root. Skip absent modules and their
-    descendants. Call on_fetch with the full path before each checkout.
-    Git failures raise GoldForgeError. Exceptions from on_fetch propagate unchanged.
+    Map source-relative POSIX paths to blueprint URLs and pass the environment
+    from command_environment(). Skip paths that are not submodules in the
+    owning revision and all their descendants.
+
+    Call on_fetch with the source-relative path before each checkout attempt.
+    Callback exceptions propagate unchanged. Git failures raise GoldForgeError.
+    Earlier checkouts remain in place on failure.
     """
     checked_out = {PurePosixPath()}
     for name in sorted(submodules):
@@ -246,7 +250,7 @@ def _number_key(part: str) -> tuple[int, str]:
 
 
 def _version_key(tag: str) -> _TagOrder:
-    """Put releases above prereleases and version-like tags above other names."""
+    """Rank versions above other names and releases above prereleases of the same version."""
     match = _VERSION_PATTERN.fullmatch(tag)
     if match is None:
         natural = tuple(
@@ -302,14 +306,15 @@ async def list_tags(source_url: str, min_tag: str | None = None) -> list[str]:
 
     Args:
         source_url: HTTP(S), SSH or Git URL, or local repository path.
-        min_tag: Inclusive lower bound in the same ordering.
+        min_tag: Inclusive lower bound in the same ordering. An empty string
+            disables filtering. The bound need not exist in the repository.
 
     Returns:
         Matching names, highest version first. Ties preserve Git output order.
 
     Raises:
-        GoldForgeError: Git failed or the lookup exceeded five seconds.
-            Process cleanup can take additional time.
+        GoldForgeError: Git failed or policy lookup and tag discovery together
+            exceeded five seconds. Process cleanup can take additional time.
     """
     stdout = await _read_tag_refs(source_url)
     minimum = _version_key(min_tag) if min_tag else None
