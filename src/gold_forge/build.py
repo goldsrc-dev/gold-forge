@@ -861,15 +861,28 @@ async def build(
     log_path = None
     try:
         dist.parent.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(dir=dist.parent, prefix=".build-") as staging:
-            output = Path(staging)
-            async with _BuildLog(project.name, on_progress, on_log).recording() as journal:
-                log_path = journal.path
-                publication = _Publication(dist, journal)
-                await publication.recover()
+        async with _BuildLog(project.name, on_progress, on_log).recording() as journal:
+            log_path = journal.path
+            publication = _Publication(dist, journal)
+            await publication.recover()
+            staging = TemporaryDirectory(dir=dist.parent, prefix=".build-")
+            output = Path(staging.name)
+            try:
                 async with _build_sources(blueprint, sources, journal) as source:
                     await _build_in_docker(spec, source, output, project.name, journal)
                 await publication.publish(output)
+            except BaseException:
+                try:
+                    await _wait_for_io(asyncio.to_thread(staging.cleanup))
+                except OSError as exc:
+                    journal.note(
+                        gettext("{stage} failed: {error}").format(
+                            stage=gettext("Cleaning up workspace"), error=exc
+                        )
+                    )
+                raise
+            # Publication renamed the directory. Release the finalizer without suspending.
+            staging.cleanup()
     except BuildError as exc:
         exc.log_path = log_path
         raise

@@ -862,15 +862,20 @@ async def test_failed_rollback_keeps_backup_for_next_run(
 
 
 @pytest.mark.parametrize("cancel", [False, True])
-async def test_workspace_failure_preserves_original_outcome(
-    isolated_build: Blueprint, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
+@pytest.mark.parametrize("parent", [".goldforge/tmp", "dist"])
+async def test_cleanup_failure_preserves_original_outcome(
+    isolated_build: Blueprint,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    cancel: bool,
+    parent: str,
 ) -> None:
     cleanup = TemporaryDirectory.cleanup
 
     def fail_cleanup(directory: TemporaryDirectory[str]) -> None:
         cleanup(directory)
-        if Path(directory.name).parent == tmp_path / ".goldforge/tmp":
-            raise PermissionError("workspace locked")
+        if Path(directory.name).parent == tmp_path / parent:
+            raise PermissionError("directory locked \udcff")
 
     def interrupt(event: BuildProgress) -> None:
         if event.stage == "Fetching sources":
@@ -879,11 +884,13 @@ async def test_workspace_failure_preserves_original_outcome(
             raise BuildError("checkout failed")
 
     monkeypatch.setattr(_BuildDirectory, "cleanup", fail_cleanup)
-    with pytest.raises(asyncio.CancelledError if cancel else BuildError):
+    with pytest.raises(asyncio.CancelledError if cancel else BuildError) as error:
         await build(isolated_build, on_progress=interrupt)
+    if not cancel:
+        assert str(error.value) == "checkout failed"
     path = await asyncio.to_thread(lambda: next(tmp_path.rglob("*.log")))
     log = path.read_text(encoding="utf-8")
-    assert "workspace locked" in log
+    assert r"directory locked \udcff" in log
     assert ("Build cancelled" if cancel else "Build failed: checkout failed") in log
 
 
