@@ -792,7 +792,19 @@ def test_dependency_url_preserves_explicit_port(project: dict[str, str]) -> None
     assert blueprint.build.downloads == {"sdk": url}
 
 
-@pytest.mark.parametrize("host", ["example.org:bad", "example.org:65536", "bad host", "[bad"])
+@pytest.mark.parametrize(
+    "host",
+    [
+        "example.org:bad",
+        "example.org:65536",
+        "bad host",
+        "[bad",
+        r"example.org\bad",
+        "%ZZ",
+        "exa|mple.org",
+        "bad<host>",
+    ],
+)
 def test_invalid_dependency_url_identifies_section(project: dict[str, str], host: str) -> None:
     build = {
         "build_system": "cmake",

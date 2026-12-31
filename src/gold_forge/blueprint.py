@@ -181,7 +181,7 @@ class BuildSpec:
 
     Shell steps run in /workspace. Submodules map checkout paths to Git URLs.
     Repositories and downloads share a case-insensitive namespace under deps/.
-    All three mappings require HTTPS URLs without embedded credentials.
+    All three mappings require HTTPS URLs without credentials or malformed host escapes.
 
     Artifacts map workspace paths to relative output paths. A string destination
     requires the source to exist. Use Artifact with optional=True to allow a
@@ -310,6 +310,12 @@ class BuildSpec:
             if (
                 parsed.scheme != "https"
                 or not parsed.hostname
+                or re.search(r'["<>\\^`{|}]', parsed.hostname)
+                # IPv6 scope identifiers use % as a delimiter.
+                or (
+                    ":" not in parsed.hostname
+                    and re.search(r"%(?![0-9a-fA-F]{2})", parsed.hostname)
+                )
                 or parsed.username is not None
                 or any(char.isspace() for char in url)
             ):
