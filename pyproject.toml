@@ -58,7 +58,7 @@ patch_tags = ["fix", "perf"]
 # -----------------------------------------------------------------------------
 
 [dependency-groups]
-build = ["nuitka>=4.4.0"]
+build = ["nuitka>=4.5.0"]
 dev = [
     { include-group = "lint" },
     { include-group = "typecheck" },
