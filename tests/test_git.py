@@ -251,6 +251,11 @@ async def test_repository_overrides_removed_before_configuration_and_lookup(
         "GIT_INDEX_FILE",
         "GIT_OBJECT_DIRECTORY",
         "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_GRAFT_FILE",
+        "GIT_SHALLOW_FILE",
+        "GIT_GLOB_PATHSPECS",
+        "GIT_NOGLOB_PATHSPECS",
+        "GIT_ICASE_PATHSPECS",
     }
     for name in variables:
         monkeypatch.setenv(name, "parent-repo")
@@ -461,6 +466,18 @@ async def test_permitted_empty_repository_returns_no_tags(
     _set_file_policy(monkeypatch, policy, from_user)
 
     assert await git.list_tags(repository) == []
+
+
+async def test_config_file_override_cannot_hide_global_transport_policy(
+    repository: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    policy = Path(repository) / "global.config"
+    policy.write_text('[protocol "file"]\nallow = never\n')
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(policy))
+    monkeypatch.setenv("GIT_CONFIG", os.devnull)
+
+    with pytest.raises(GoldForgeError, match="retrieve tags"):
+        await git.list_tags(repository)
 
 
 @pytest.mark.parametrize(("policy", "from_user"), [("never", "1"), ("user", "0")])

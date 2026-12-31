@@ -23,12 +23,20 @@ __all__ = [
 _NONINTERACTIVE_SSH: Final = "ssh -o BatchMode=yes -o ConnectTimeout=5"
 _PROTOCOLS: Final = ("file", "git", "http", "https", "ssh")
 _REPOSITORY_ENV: Final = (
+    # GIT_CONFIG can make git config read a different policy from other Git commands
+    "GIT_CONFIG",
     "GIT_DIR",
+    "GIT_GRAFT_FILE",
+    "GIT_SHALLOW_FILE",
     "GIT_WORK_TREE",
     "GIT_INDEX_FILE",
     "GIT_COMMON_DIR",
     "GIT_OBJECT_DIRECTORY",
     "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    # These modes conflict with --literal-pathspecs even for ordinary filenames
+    "GIT_GLOB_PATHSPECS",
+    "GIT_ICASE_PATHSPECS",
+    "GIT_NOGLOB_PATHSPECS",
 )
 _TAGS_TIMEOUT: Final = 5.0
 _VERSION_PATTERN: Final = re.compile(
@@ -110,7 +118,13 @@ async def _allowed_protocols(env: dict[str, str]) -> str:
 
 
 async def command_environment() -> dict[str, str]:
-    """Isolate repository paths, disable prompts and respect Git transport policy."""
+    """Return a copy of the environment for Git commands with terminal prompts disabled.
+
+    Remove inherited repository and pathspec overrides, but keep explicit SSH
+    commands. Limit supported transports to those allowed by GIT_ALLOW_PROTOCOL
+    or, when unset, by Git configuration and defaults. Raise GoldForgeError
+    if the transport policy cannot be read.
+    """
     env = {
         **os.environ,
         "GIT_ASKPASS": "",
