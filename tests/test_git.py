@@ -15,7 +15,14 @@ from gold_forge.exceptions import GoldForgeError
 
 @pytest.mark.parametrize(
     "path",
-    ["D:/dev/user@work/project", r"C:\src\demo@home", "/opt/repo#2", "./a@b?c", "user@work"],
+    [
+        "D:/dev/user@work/project",
+        r"C:\src\demo@home",
+        "D:repo#2",
+        "/opt/repo#2",
+        "./a@b?c",
+        "user@work",
+    ],
 )
 def test_display_repository_preserves_local_paths(path: str) -> None:
     assert git.display_repository(path) == path
@@ -25,8 +32,11 @@ def test_display_repository_preserves_local_paths(path: str) -> None:
     ("remote", "display"),
     [
         ("git@example.org:group/repo@v2.git", "example.org:group/repo@v2.git"),
+        ("example.org:repo?token=x", "example.org:repo"),
+        ("git@[::1]:repo?next=https://example.org", "[::1]:repo"),
         ("ssh://git@example.org:2222/a@b?token=x", "ssh://example.org:2222/a@b"),
         ("https://user:pw@example.org/repo#data", "https://example.org/repo"),
+        (" https://user:pw@example.org/repo", "https://example.org/repo"),
     ],
 )
 def test_display_repository_hides_only_remote_credentials(remote: str, display: str) -> None:

@@ -40,11 +40,18 @@ _VERSION_PATTERN: Final = re.compile(
 
 
 def display_repository(source_url: str) -> str:
-    """Hide remote credentials without interpreting local filenames as URLs."""
-    if "://" not in source_url:
-        # Only user@host:path has an SSH username to strip
-        scp = re.fullmatch(r"[^/:@\\]+@((?:\[[^]]+\]|[^/:@\\]+):.+)", source_url)
-        return scp[1].partition("?")[0].partition("#")[0] if scp else source_url
+    """Strip user information, queries and fragments from URLs and SCP-style addresses.
+
+    Preserve local paths, including drive-relative paths. Return "<repository>"
+    if the URL parser rejects the address.
+    """
+    address = source_url.partition("?")[0].partition("#")[0]
+    if "://" not in address:
+        # D:repo could also name a remote host with a single-letter name
+        if re.match(r"[a-zA-Z]:", source_url):
+            return source_url
+        scp = re.fullmatch(r"(?:[^/:@\\]+@)?((?:\[[^]]+\]|[^/:@\\]+):.*)", address)
+        return scp[1] if scp else source_url
     try:
         url = urlsplit(source_url)
     except ValueError:
