@@ -1,4 +1,4 @@
-"""Discover, validate, and load project blueprints."""
+"""Discover and validate project blueprints."""
 
 import re
 import shutil
@@ -68,7 +68,7 @@ def _lookup[T](language: str, translations: dict[str, T]) -> Iterator[T]:
         if tag in translations:
             yield translations[tag]
         tag = tag.rpartition("-")[0]
-        # Remove a trailing extension singleton with its value.
+        # An extension singleton cannot stand alone after its value is removed
         if len(tag.rpartition("-")[2]) == 1:
             tag = tag.rpartition("-")[0]
 
@@ -87,15 +87,18 @@ class ProjectSpec:
     """Project identity and source repository metadata.
 
     Attributes:
-        name: Unique identifier for the blueprint.
+        name: ASCII letters, digits, underscores and hyphens. Names must be
+            unique within a catalog, ignoring case.
         title: Human-readable display title.
-        source_url: Remote Git repository URL.
-        source_ref: Branch, tag or commit hash. Manifests must omit control
-            characters and line breaks, including at the edges.
+        source_url: Git repository URL or local path.
+        source_ref: Branch, tag or commit ID. Surrounding whitespace is trimmed
+            for default and custom refs but rejected for selected tags.
+            Control characters and line breaks are invalid anywhere.
         min_tag: Inclusive lower bound in the version order used by git.list_tags.
         description: Brief summary of the project.
         translations: Localized descriptions provided by the blueprint.
-        source_kind: How the ref was selected. Patch patterns always use the short ref.
+        source_kind: Whether source_ref came from the manifest, a selected tag
+            or custom input. Patch patterns match source_ref as stored.
     """
 
     name: str
@@ -129,13 +132,20 @@ class ProjectSpec:
         object.__setattr__(self, "description", _clean_string(self.description, "description"))
 
     def localized_description(self, language: str) -> str:
-        """Return the best matching description or the manifest default."""
+        """Try the language tag, then less specific tags, then the manifest description.
+
+        Matching ignores case. For example, pt-BR falls back to pt.
+        """
         descriptions = {entry.language.lower(): entry.description for entry in self.translations}
         return next(_lookup(language, descriptions), self.description)
 
     @staticmethod
     def is_valid_ref(value: str) -> bool:
-        """Accept branch names, tags and commit IDs, excluding options and revision expressions."""
+        """Check ref syntax without querying the repository.
+
+        Surrounding whitespace is ignored, but control characters are rejected
+        even at the edges.
+        """
         ref = value.strip()
         return (
             bool(ref)
@@ -154,7 +164,7 @@ class ProjectSpec:
 
     @staticmethod
     def is_valid_tag(value: str) -> bool:
-        """Accept only Git tag names that survive ref normalization unchanged."""
+        """Apply the ref syntax checks and reject any surrounding whitespace."""
         return value == value.strip() and ProjectSpec.is_valid_ref(value)
 
 
@@ -167,11 +177,17 @@ class Artifact(msgspec.Struct, frozen=True, forbid_unknown_fields=True):
 
 @dataclass(slots=True, frozen=True)
 class BuildSpec:
-    """Optional shell steps run in /workspace around the standard container build.
+    """Container build settings, dependencies and published outputs.
 
-    Submodules map checkout paths to Git URLs. Repositories and downloads
-    share a case-insensitive namespace under deps/ and map names to URLs.
-    Artifacts map workspace paths to outputs. String destinations are required.
+    Shell steps run in /workspace. Submodules map checkout paths to Git URLs.
+    Repositories and downloads share a case-insensitive namespace under deps/.
+    All three mappings require HTTPS URLs without embedded credentials.
+
+    Artifacts map workspace paths to relative output paths. A string destination
+    requires the source to exist. Use Artifact with optional=True to allow a
+    missing source. Destinations cannot overlap, even if they differ only in case.
+    A source ending in /. publishes the directory's contents and may target
+    the output root (.) if it is the only artifact.
     """
 
     build_system: str
@@ -329,7 +345,11 @@ class _PatchTranslation:
 
 @dataclass(slots=True, frozen=True)
 class PatchSpec:
-    """Patch filename, display metadata, default selection and Git ref patterns."""
+    """A single .patch filename and its selection rules.
+
+    enabled sets the initial selection. At least one applies_to pattern must
+    match the current ref before the patch can be applied, even if selected.
+    """
 
     file: str
     title: str
@@ -361,7 +381,11 @@ class PatchSpec:
         )
 
     def localized(self, language: str) -> tuple[str, str]:
-        """Look up title and description independently, falling back to the manifest."""
+        """Return the title and description in that order.
+
+        Each field falls back independently through less specific language tags
+        and finally to its manifest value.
+        """
         translations = {entry.language.lower(): entry for entry in self.translations}
         title = description = None
         for entry in _lookup(language, translations):
@@ -373,7 +397,11 @@ class PatchSpec:
 
 
 def is_patch_applicable(patch: PatchSpec, ref: str) -> bool:
-    """Match a nonempty ref against literal names and case-sensitive shell patterns."""
+    """Test ref compatibility independently of the patch's enabled flag.
+
+    After trimming whitespace, a nonempty ref must match at least one applies_to
+    entry either literally or as a shell pattern. Both comparisons are case-sensitive.
+    """
     ref = ref.strip()
     return bool(ref) and any(
         pattern == ref or fnmatchcase(ref, pattern) for pattern in patch.applies_to
@@ -381,7 +409,7 @@ def is_patch_applicable(patch: PatchSpec, ref: str) -> bool:
 
 
 class _ProjectSchema(msgspec.Struct, forbid_unknown_fields=True):
-    """Raw perimeter schema for the [project] manifest section."""
+    """Project fields accepted in TOML, excluding runtime selections and translations."""
 
     name: str
     source_url: str
@@ -454,7 +482,7 @@ class _PatchSchema(msgspec.Struct, forbid_unknown_fields=True):
 
 
 class _ManifestSchema(msgspec.Struct, forbid_unknown_fields=True):
-    """Raw perimeter schema for the complete blueprint manifest."""
+    """Manifest sections and defaults before domain validation."""
 
     project: _ProjectSchema
     build: _BuildSchema | None = None
@@ -463,10 +491,13 @@ class _ManifestSchema(msgspec.Struct, forbid_unknown_fields=True):
 
 @dataclass(slots=True, frozen=True)
 class Blueprint:
-    """Immutable domain representation of a project blueprint.
+    """Immutable project settings and patch selection.
+
+    Equality ignores the directory used to locate patch files. A snapshot
+    can therefore compare equal to the blueprint it was copied from.
 
     Attributes:
-        project: Domain metadata and repository configuration.
+        project: Project identity and source revision.
         build: Build settings, absent for project-only manifests.
         patches: Patches in application order. Loaded manifests include disabled patches.
     """
@@ -485,7 +516,13 @@ class Blueprint:
             files.add(key)
 
     def patch_paths(self) -> tuple[Path, ...]:
-        """Resolve enabled, applicable patches in order, confined to this blueprint."""
+        """Return absolute paths for enabled patches matching the ref, in manifest order.
+
+        Raises:
+            BlueprintValidationError: If a matching enabled patch has no bound
+                directory or fails to resolve to a regular file directly under
+                the blueprint's patches directory.
+        """
         return tuple(
             self._patch_path(patch)
             for patch in self.patches
@@ -513,7 +550,10 @@ class Blueprint:
         return replace(self, _directory=directory)
 
     def with_selected_patches(self, selected: frozenset[PatchSpec]) -> Self:
-        """Keep only selected patches in manifest order, enabling each in the returned copy."""
+        """Return only selected patches, enabled and in manifest order.
+
+        Selection does not check ref patterns or access the filesystem.
+        """
         patches = tuple(replace(p, enabled=True) for p in self.patches if p in selected)
         return replace(self, patches=patches)
 
@@ -679,7 +719,12 @@ def load_blueprint(blueprint_dir: Path) -> Blueprint:
 
 
 def index_blueprints(blueprints: Iterable[Blueprint]) -> dict[str, Blueprint]:
-    """Reject project IDs that share an output path on case-insensitive filesystems."""
+    """Index blueprints by project name, preserving spelling and input order.
+
+    Raises:
+        BlueprintValidationError: If two names match case-insensitively and
+            could therefore share an output directory.
+    """
     by_id: dict[str, Blueprint] = {}
     for blueprint in blueprints:
         name = blueprint.project.name
@@ -722,16 +767,16 @@ def _iter_blueprint_dirs(blueprints_root: Path) -> Iterator[Path]:
 
 
 def discover_blueprints(blueprints_root: Path) -> dict[str, Blueprint]:
-    """Discover, load, and index all unique blueprints under the root directory.
+    """Load blueprints from immediate children of blueprints_root.
 
-    Args:
-        blueprints_root: Root directory to search for blueprint folders.
+    Skip directories and manifests that resolve outside the root.
 
     Returns:
-        Mapping from unique blueprint names to their loaded Blueprint instances.
+        Blueprints keyed by project name, ordered by directory name.
 
     Raises:
         BlueprintDiscoveryError: If `blueprints_root` cannot be accessed or traversed.
-        BlueprintValidationError: If a manifest is invalid or duplicates exist.
+        BlueprintValidationError: If a manifest or translation catalog fails to
+            load, or project names collide ignoring case.
     """
     return index_blueprints(load_blueprint(path) for path in _iter_blueprint_dirs(blueprints_root))
