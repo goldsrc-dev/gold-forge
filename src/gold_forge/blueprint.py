@@ -580,7 +580,7 @@ def load_blueprint_from_bytes(
     """
     try:
         data = msgspec.toml.decode(content)
-    except (msgspec.DecodeError, UnicodeDecodeError) as err:
+    except (msgspec.DecodeError, ValueError, RecursionError) as err:
         raise BlueprintValidationError(
             gettext("Invalid manifest in '{source_name}': {error}").format(
                 source_name=source_name, error=err
@@ -641,7 +641,7 @@ def _load_translations(directory: Path, blueprint: Blueprint) -> Blueprint:
                 if file not in entries:
                     raise ValueError(gettext("Unknown patch {file!r}").format(file=file))
                 entries[file].append(_PatchTranslation.from_fields(tag, file, fields))
-    except (OSError, ValueError, msgspec.DecodeError) as err:
+    except (OSError, ValueError, msgspec.DecodeError, RecursionError) as err:
         raise BlueprintValidationError(
             gettext("Invalid translation catalog '{path}': {error}").format(path=path, error=err)
         ) from err

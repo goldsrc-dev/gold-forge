@@ -1,5 +1,6 @@
 """Public contracts for project manifests and blueprint discovery."""
 
+import sys
 import tomllib
 from collections.abc import MutableMapping
 from dataclasses import replace
@@ -23,6 +24,8 @@ from gold_forge.blueprint import (
 from gold_forge.exceptions import BlueprintDiscoveryError, BlueprintValidationError
 
 pytestmark = pytest.mark.small
+
+_DEEP_ARRAY = "[" * sys.getrecursionlimit() + "]" * sys.getrecursionlimit()
 
 _BUILD_AND_PATCHES = b"""
 [build]
@@ -154,6 +157,7 @@ def test_patch_locale_lookup_survives_snapshot_and_selection(tmp_path: Path) -> 
         (r'patches."add-logging.patch".title = "A\u009b"', "title"),
         (r'patches."add-logging.patch".description = "B\n"', "description"),
         ("[broken", ""),
+        pytest.param("patches = " + _DEEP_ARRAY, "", id="excessive-nesting"),
     ],
 )
 def test_invalid_translation_catalog(tmp_path: Path, content: str, key: str) -> None:
@@ -856,6 +860,11 @@ def test_invalid_patches_identify_field_and_manifest(
         pytest.param(b"[project", id="malformed-header"),
         pytest.param(b"\xff", id="invalid-utf8"),
         pytest.param(b"", id="missing-project"),
+        pytest.param(b"patches = " + _DEEP_ARRAY.encode(), id="excessive-nesting"),
+        pytest.param(
+            b"project.name = " + b"1" * (sys.get_int_max_str_digits() + 1),
+            id="oversized-integer",
+        ),
     ],
 )
 def test_invalid_manifest_bytes_identify_the_source(content: bytes) -> None:
