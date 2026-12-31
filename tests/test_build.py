@@ -1340,16 +1340,54 @@ async def test_cleanup_does_not_mask_create_failure(
     assert "removal failed" in error.value.log_path.read_text(encoding="utf-8")
 
 
+async def test_compiler_log_preserves_diagnostics_and_progress_in_order(
+    manifest: Blueprint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert manifest.build is not None
+    spec = replace(manifest.build, artifacts={"extra": Artifact("extra", optional=True)})
+    loop = asyncio.get_running_loop()
+    lines: list[str] = []
+
+    def observe(line: str) -> None:
+        assert asyncio.get_running_loop() is loop
+        lines.append(line)
+
+    @asynccontextmanager
+    async def command(*args: str, **_kwargs: object) -> AsyncGenerator[MagicMock]:
+        process = MagicMock()
+        process.wait = AsyncMock(return_value=0)
+        chunks = []
+        if args[:2] == ("docker", "start"):
+            chunks = [f"{args[-1]}:extra diagnostic\n[ 50%] first\nsec".encode(), b"ond\nlast"]
+        if args[:2] == ("docker", "cp") and ":/workspace/" in args[2]:
+            await asyncio.to_thread(Path(args[3]).touch)
+        process.stdout.read = AsyncMock(side_effect=[*chunks, b""])
+        yield process
+
+    monkeypatch.setattr(builder, "open_process", command)
+    result = await build(replace(manifest, build=spec, patches=()), on_log=observe)
+    assert lines[0].endswith(":extra diagnostic")
+    assert lines[1:] == ["[ 50%] first", "second", "last"]
+    log = result.log_path.read_text(encoding="utf-8")
+    assert f"{lines[0]}\nCompiling 50%\n[ 50%] first\nsecond\nlast\n" in log
+    assert (result.artifacts_dir / "extra").is_file()
+
+
 @pytest.mark.docker
 async def test_optional_artifacts_follow_build_output(project: Blueprint, docker: None) -> None:
     assert project.build is not None
     spec = replace(
         project.build,
-        artifacts={**project.build.artifacts, "build/extra file": Artifact("extra", optional=True)},
+        artifacts={
+            **project.build.artifacts,
+            "build/extra file": Artifact("extra", optional=True),
+            "build/extra": Artifact("missing", optional=True),
+        },
     )
     with_extra = replace(spec, post_build=("cp build/result 'build/extra file'",))
     first = await build(replace(project, build=with_extra))
     assert (first.artifacts_dir / "extra").read_bytes() == b"three\n"
+    assert not (first.artifacts_dir / "missing").exists()
 
     second = await build(replace(project, build=spec))
     assert not (second.artifacts_dir / "extra").exists()

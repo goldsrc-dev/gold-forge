@@ -664,8 +664,9 @@ async def _build_sources(
 
 @asynccontextmanager
 async def _build_container(
-    spec: BuildSpec, project: str, journal: _BuildLog
-) -> AsyncGenerator[str]:
+    spec: BuildSpec, source: Path, project: str, journal: _BuildLog
+) -> AsyncGenerator[tuple[str, set[str]]]:
+    """Yield the stopped container and missing optional sources until collection ends."""
     name = f"goldforge-{project}-{uuid4().hex}"
 
     async def remove() -> None:
@@ -675,12 +676,26 @@ async def _build_container(
     journal.progress(gettext("Preparing container"))
     # Docker stops the container before collection. Report missing optional sources
     # while the filesystem is still accessible, so copy failures remain fatal.
+    markers = {
+        f"{name}:{src}": src
+        for src, artifact in spec.artifacts.items()
+        if isinstance(artifact, Artifact) and artifact.optional
+    }
     checks = []
-    for src, artifact in spec.artifacts.items():
-        if isinstance(artifact, Artifact) and artifact.optional:
-            path = shlex.quote(f"/workspace/{src}")
-            marker = shlex.quote(f"{name}:{src}")
-            checks.append(f"[[ -e {path} || -L {path} ]] || printf '\\n%s\\n' {marker}")
+    for marker, src in markers.items():
+        path = shlex.quote(f"/workspace/{src}")
+        checks.append(f"[[ -e {path} || -L {path} ]] || printf '\\n%s\\n' {shlex.quote(marker)}")
+
+    missing: set[str] = set()
+
+    def compiler_output(line: str) -> None:
+        if line in markers:
+            missing.add(markers[line])
+            return
+        if match := _PERCENT.match(line):
+            journal.progress(gettext("Compiling"), match[1])
+        journal.write(line)
+
     script = "\n".join(
         (
             _PREPARE,
@@ -716,7 +731,12 @@ async def _build_container(
             *spec.configure_args,
             log=journal.write,
         )
-        yield name
+        await _run("docker", "cp", str(source), f"{name}:/workspace", log=journal.write)
+        journal.progress(
+            gettext("Configuring {system}").format(system=_BUILD_SYSTEMS[spec.build_system][0])
+        )
+        await _run("docker", "start", "--attach", name, log=compiler_output)
+        yield name, missing
 
 
 async def _build_in_docker(
@@ -726,26 +746,10 @@ async def _build_in_docker(
     project: str,
     journal: _BuildLog,
 ) -> None:
-    async with _build_container(spec, project, journal) as name:
-        missing: set[str] = set()
-        prefix = f"{name}:"
-
-        def compiler_output(line: str) -> None:
-            if line.startswith(prefix):
-                missing.add(line.removeprefix(prefix))
-                return
-            if match := _PERCENT.match(line):
-                journal.progress(gettext("Compiling"), match[1])
-            journal.write(line)
-
-        await _run("docker", "cp", str(source), f"{name}:/workspace", log=journal.write)
-        journal.progress(
-            gettext("Configuring {system}").format(system=_BUILD_SYSTEMS[spec.build_system][0])
-        )
-        await _run("docker", "start", "--attach", name, log=compiler_output)
+    async with _build_container(spec, source, project, journal) as (name, missing):
         for i, (src, artifact) in enumerate(spec.artifacts.items(), 1):
             journal.progress(gettext("Collecting artifacts"), f"{i}/{len(spec.artifacts)}")
-            if isinstance(artifact, Artifact) and artifact.optional and src in missing:
+            if src in missing:
                 journal.write(
                     gettext("Optional artifact {src} not found. Skipping it.").format(src=src)
                 )
