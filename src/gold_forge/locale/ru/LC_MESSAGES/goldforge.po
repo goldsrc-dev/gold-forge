@@ -413,7 +413,11 @@ msgstr "Система автоматической сборки проекто�
 msgid "Directory containing project blueprints (default: %(default)s)."
 msgstr "Каталог проектов (по умолчанию %(default)s)."
 
-#: src/gold_forge/cli.py:53
+#: src/gold_forge/cli.py:32
+msgid "Show the license and exit."
+msgstr "Показать текст лицензии и выйти."
+
+#: src/gold_forge/cli.py:62
 #, python-brace-format
 msgid "Error: {error}"
 msgstr "Ошибка: {error}"

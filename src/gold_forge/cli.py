@@ -26,11 +26,16 @@ def _build_cli_parser() -> argparse.ArgumentParser:
         default=Path("blueprints"),
         help=gettext("Directory containing project blueprints (default: %(default)s)."),
     )
+    parser.add_argument(
+        "--license",
+        action="store_true",
+        help=gettext("Show the license and exit."),
+    )
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Discover the available projects and run the interactive build wizard.
+    """Print the license on request or run the interactive build wizard.
 
     Args:
         argv: Command-line arguments. Defaults to sys.argv[1:].
@@ -44,6 +49,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     set_language(Preferences.load().language)
     parser = _build_cli_parser()
     args = parser.parse_args(args=argv)
+    if args.license:
+        print(Path(__file__).with_name("LICENSE.txt").read_text(encoding="utf-8"), end="")
+        return 0
+
     blueprints_dir: Path = args.blueprints_dir
 
     try:

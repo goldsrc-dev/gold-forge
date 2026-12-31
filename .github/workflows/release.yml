@@ -99,12 +99,12 @@ jobs:
           $exe = 'build/windows/onefile/gold-forge.exe'
           & $exe --help
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Compress-Archive -Path $exe,blueprints,LICENSE -DestinationPath $env:ARCHIVE
+          Compress-Archive -Path $exe,blueprints -DestinationPath $env:ARCHIVE
       - name: Build and package Linux
         if: runner.os == 'Linux'
         run: |
           python scripts/build.py linux onefile
-          tar -czf "$ARCHIVE" LICENSE blueprints -C build/linux/onefile gold-forge
+          tar -czf "$ARCHIVE" blueprints -C build/linux/onefile gold-forge
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           archive: false

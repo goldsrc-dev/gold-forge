@@ -409,7 +409,11 @@ msgstr ""
 msgid "Directory containing project blueprints (default: %(default)s)."
 msgstr ""
 
-#: src/gold_forge/cli.py:53
+#: src/gold_forge/cli.py:32
+msgid "Show the license and exit."
+msgstr ""
+
+#: src/gold_forge/cli.py:62
 #, python-brace-format
 msgid "Error: {error}"
 msgstr ""

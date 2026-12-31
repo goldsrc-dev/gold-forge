@@ -76,7 +76,21 @@ def test_cli_language(
         timeout=15,
     )
     assert help_result.returncode == 0
+    assert "--license" in help_result.stdout
     assert ("Automated build system" in help_result.stdout) == english_help
+
+
+@pytest.mark.tui
+def test_cli_license(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    expected = (Path(__file__).parents[1] / "LICENSE").read_text(encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert cli.main(["--license"]) == 0
+    output = capsys.readouterr()
+    assert output.out == expected
+    assert output.err == ""
 
 
 @pytest.mark.tui
