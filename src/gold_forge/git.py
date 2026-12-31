@@ -226,7 +226,7 @@ async def checkout_submodules(
             raise GoldForgeError(gettext("Cannot inspect submodule {name}").format(name=name))
         if not entry.startswith(b"160000 "):
             continue
-        if on_fetch:
+        if on_fetch is not None:
             on_fetch(name)
         await checkout_submodule(repo, relative, submodules[name], env)
         checked_out.add(path)

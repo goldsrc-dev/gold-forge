@@ -84,6 +84,23 @@ async def test_submodule_inspection_wraps_git_launch_failure(
     assert "private" not in str(error.value)
 
 
+async def test_submodule_fetch_notifies_an_empty_collection(
+    remote: AsyncMock, tmp_path: Path
+) -> None:
+    class Fetches(list[str]):
+        def __call__(self, path: str) -> None:
+            self.append(path)
+
+    fetches = Fetches()
+    remote.return_value.communicate.side_effect = [
+        (b"160000 commit", None),
+        (b"", None),
+    ]
+    with pytest.raises(GoldForgeError):
+        await git.checkout_submodules(tmp_path, {"sdk": "https://example.org/sdk"}, {}, fetches)
+    assert fetches == ["sdk"]
+
+
 async def test_submodule_observer_error_propagates_unchanged(
     remote: AsyncMock, tmp_path: Path
 ) -> None:
