@@ -190,6 +190,7 @@ async def checkout_submodule(source: Path, path: str, url: str, env: dict[str, s
         "submodule",
         "update",
         "--init",
+        "--checkout",
         "--",
         path,
         env={**env, "GOLD_FORGE_SUBMODULE_URL": url},

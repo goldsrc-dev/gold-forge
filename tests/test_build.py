@@ -182,6 +182,22 @@ async def test_submodule_cannot_fall_back_to_an_undeclared_url(
     assert not (checkout / "lib/value").exists()
 
 
+async def test_pinned_submodule_overrides_skip_policy(project: Blueprint, tmp_path: Path) -> None:
+    repo = tmp_path / "source"
+    checkout = tmp_path / "checkout"
+    command = ("git", "-C", str(repo))
+    await _command(*command, "submodule", "add", repo.as_uri(), "lib")
+    await _command(
+        *command, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "lib"
+    )
+    await _command("git", "clone", str(repo), str(checkout))
+    await _command("git", "-C", str(checkout), "config", "submodule.lib.update", "none")
+
+    await git.checkout_submodules(checkout, {"lib": repo.as_uri()}, await git.command_environment())
+
+    assert (checkout / "lib/value").read_bytes() == (repo / "value").read_bytes()
+
+
 async def test_submodule_url_override_preserves_equals_in_path(
     project: Blueprint, tmp_path: Path, source_template: Path
 ) -> None:
