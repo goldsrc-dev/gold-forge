@@ -66,6 +66,8 @@ def remote(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     process.communicate.return_value = (b"", None)
     start = create_autospec(asyncio.create_subprocess_exec, return_value=process)
     monkeypatch.setattr(_process, "create_subprocess_exec", start)
+    if os.name == "nt":
+        monkeypatch.setattr(_process, "_windows_job", lambda _: None)
     mock: AsyncMock = start.mock
     return mock
 

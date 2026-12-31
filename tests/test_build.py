@@ -1224,6 +1224,8 @@ async def test_clone_failure_keeps_credentials_out_of_logs(
     process.stdout.feed_eof()
     process.wait = AsyncMock(return_value=128)
     monkeypatch.setattr(_process, "create_subprocess_exec", AsyncMock(return_value=process))
+    if os.name == "nt":
+        monkeypatch.setattr(_process, "_windows_job", lambda _: None)
     lines: list[str] = []
     with pytest.raises(BuildError, match="clone") as error:
         await build(configured, on_log=lines.append)
