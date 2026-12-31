@@ -109,6 +109,15 @@ class PreparedSources:
         return paths
 
 
+def _error_message(exc: BaseException) -> str:
+    """A callback can raise an exception whose string conversion also fails."""
+    try:
+        message = retranslate(exc) if isinstance(exc, Exception) else str(exc)
+        return message or type(exc).__name__
+    except Exception:  # noqa: BLE001  # Keep the original exception as the cause.
+        return type(exc).__name__
+
+
 class _BuildLog:
     """Record the build without letting secondary log errors hide its outcome."""
 
@@ -130,7 +139,9 @@ class _BuildLog:
             suffix = "" if number == 1 else f"_{number}"
             path = self._directory / f"{timestamp}{suffix}.log"
             try:
-                self._file = path.open("x", encoding="utf-8", buffering=1)
+                self._file = path.open(
+                    "x", encoding="utf-8", errors="backslashreplace", buffering=1
+                )
             except FileExistsError:
                 number += 1
                 continue
@@ -146,13 +157,15 @@ class _BuildLog:
         if exc is None:
             self._file.close()
             return
-        self.note(
-            gettext("Build cancelled")
-            if isinstance(exc, asyncio.CancelledError)
-            else gettext("Build failed: {error}").format(error=exc)
-        )
-        with suppress(OSError):
-            self._file.close()
+        try:
+            self.note(
+                gettext("Build cancelled")
+                if isinstance(exc, asyncio.CancelledError)
+                else gettext("Build failed: {error}").format(error=_error_message(exc))
+            )
+        finally:
+            with suppress(OSError):
+                self._file.close()
 
     def write(self, line: str) -> None:
         self._record(line)
@@ -174,7 +187,10 @@ class _BuildLog:
             self._file.write(message + "\n")
             return
         # Publication can still report errors after the build log closes
-        with suppress(OSError), self.path.open("a", encoding="utf-8") as stream:
+        with (
+            suppress(OSError),
+            self.path.open("a", encoding="utf-8", errors="backslashreplace") as stream,
+        ):
             stream.write(message + "\n")
 
 
@@ -231,7 +247,9 @@ async def _finish_io[T](
     except asyncio.CancelledError as exc:
         if exc.__cause__ is not None:
             journal.note(
-                gettext("{stage} failed: {error}").format(stage=stage, error=exc.__cause__)
+                gettext("{stage} failed: {error}").format(
+                    stage=stage, error=_error_message(exc.__cause__)
+                )
             )
         raise
 
@@ -252,7 +270,9 @@ async def _cleanup(
         except Exception as exc:
             if not failed:
                 raise
-            journal.note(gettext("{stage} failed: {error}").format(stage=stage, error=exc))
+            journal.note(
+                gettext("{stage} failed: {error}").format(stage=stage, error=_error_message(exc))
+            )
 
 
 async def _run(
@@ -512,7 +532,7 @@ class _Publication:
             except Exception as exc:  # noqa: BLE001  # Observer failures cannot undo publication
                 self._journal.note(
                     gettext("Warning: cleanup failed after publishing the build: {error}").format(
-                        error=exc
+                        error=_error_message(exc)
                     )
                 )
 
@@ -821,5 +841,5 @@ async def build(
         exc.log_path = log_path
         raise
     except Exception as exc:
-        raise BuildError(retranslate(exc) or type(exc).__name__, log_path=log_path) from exc
+        raise BuildError(_error_message(exc), log_path=log_path) from exc
     return BuildResult(dist, journal.path)

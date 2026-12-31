@@ -582,21 +582,28 @@ async def test_nested_failure_can_be_retranslated(isolated_build: Blueprint) -> 
         set_language("en")
 
 
-@pytest.mark.parametrize("error_type", [RuntimeError, TimeoutError])
+@pytest.mark.parametrize(
+    ("error_type", "message", "logged"),
+    [
+        (RuntimeError, "progress failed", "progress failed"),
+        (TimeoutError, "progress failed", "progress failed"),
+        (ValueError, "bad path \udcff", r"bad path \udcff"),
+    ],
+)
 async def test_callback_failure_retains_cause_and_log(
-    isolated_build: Blueprint, error_type: type[Exception]
+    isolated_build: Blueprint, error_type: type[Exception], message: str, logged: str
 ) -> None:
-    failure = error_type("progress failed")
+    failure = error_type(message)
 
     def fail(event: BuildProgress) -> None:
         if event.stage == "Fetching sources":
             raise failure
 
-    with pytest.raises(BuildError, match="progress failed") as error:
+    with pytest.raises(BuildError, match=message) as error:
         await build(isolated_build, on_progress=fail)
     assert error.value.__cause__ is failure
     assert error.value.log_path is not None
-    assert "progress failed" in error.value.log_path.read_text(encoding="utf-8")
+    assert logged in error.value.log_path.read_text(encoding="utf-8")
 
 
 async def test_log_callback_failure_preserves_previous_build(
@@ -880,19 +887,28 @@ async def test_workspace_failure_preserves_original_outcome(
     assert ("Build cancelled" if cancel else "Build failed: checkout failed") in log
 
 
+class _UnprintableError(Exception):
+    def __str__(self) -> str:
+        raise ValueError("format failed")
+
+
+@pytest.mark.parametrize(
+    ("failure", "diagnostic"),
+    [(RuntimeError, "observer unavailable"), (_UnprintableError, "_UnprintableError")],
+)
 async def test_cleanup_observer_does_not_mask_build_failure(
-    isolated_build: Blueprint, tmp_path: Path
+    isolated_build: Blueprint, tmp_path: Path, failure: type[Exception], diagnostic: str
 ) -> None:
     def observe(event: BuildProgress) -> None:
         if event.stage == "Fetching sources":
             raise BuildError("checkout failed")
         if event.stage == "Cleaning up workspace":
-            raise RuntimeError("observer unavailable")
+            raise failure("observer unavailable")
 
     with pytest.raises(BuildError, match="checkout failed") as error:
         await build(isolated_build, on_progress=observe)
     assert error.value.log_path is not None
-    assert "observer unavailable" in error.value.log_path.read_text(encoding="utf-8")
+    assert diagnostic in error.value.log_path.read_text(encoding="utf-8")
     assert not list((tmp_path / ".goldforge/tmp").iterdir())
 
 
@@ -910,9 +926,16 @@ async def test_backup_cleanup_failure_is_a_warning(
     assert "backup locked" in result.log_path.read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("failure", [OSError, RuntimeError])
+@pytest.mark.parametrize(
+    ("failure", "diagnostic"),
+    [
+        (OSError, "observer unavailable"),
+        (RuntimeError, "observer unavailable"),
+        (_UnprintableError, "_UnprintableError"),
+    ],
+)
 async def test_progress_failure_after_publication_keeps_success(
-    isolated_build: Blueprint, failure: type[Exception]
+    isolated_build: Blueprint, failure: type[Exception], diagnostic: str
 ) -> None:
     first = await build(isolated_build)
     (first.artifacts_dir / "old").touch()
@@ -924,7 +947,7 @@ async def test_progress_failure_after_publication_keeps_success(
     result = await build(isolated_build, on_progress=observe)
     assert list(result.artifacts_dir.iterdir()) == [result.artifacts_dir / "result"]
     assert list(result.artifacts_dir.parent.iterdir()) == [result.artifacts_dir]
-    assert "observer unavailable" in result.log_path.read_text(encoding="utf-8")
+    assert diagnostic in result.log_path.read_text(encoding="utf-8")
 
 
 async def test_stop_after_publication_keeps_success(
@@ -1044,6 +1067,25 @@ async def test_log_failure_is_a_build_error_before_publication(
     with pytest.raises(BuildError, match="disk full"):
         await build(isolated_build)
     assert not (tmp_path / "dist/demo").exists()
+
+
+async def test_log_closes_when_callback_error_cannot_be_formatted(
+    isolated_build: Blueprint, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    failure = _UnprintableError()
+    stream = MagicMock(closed=False)
+    monkeypatch.setattr(_BuildPath, "open", MagicMock(return_value=stream))
+
+    def fail(event: BuildProgress) -> None:
+        if event.stage == "Fetching sources":
+            raise failure
+
+    with pytest.raises(BuildError) as error:
+        await build(isolated_build, on_progress=fail)
+    stream.close.assert_called_once()
+    assert error.value.__cause__ is failure
+    assert "_UnprintableError" in str(error.value)
+    assert any("_UnprintableError" in call.args[0] for call in stream.write.call_args_list)
 
 
 async def test_log_failure_preserves_original_error(
