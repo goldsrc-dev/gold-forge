@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GoldForge 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 13:32+0200\n"
+"POT-Creation-Date: 2026-12-31 16:53+0200\n"
 "PO-Revision-Date: 2026-12-27 18:10+0200\n"
 "Last-Translator: GoldForge contributors\n"
 "Language: ru\n"
@@ -26,158 +26,158 @@ msgstr "Управляющие символы в поле «{label}»"
 msgid "Invalid {label} {value!r}. Expected a relative path without '..'"
 msgstr "Значение {value!r} не подходит для поля «{label}». Укажите относительный путь без '..'"
 
-#: src/gold_forge/blueprint.py:56 src/gold_forge/blueprint.py:317 src/gold_forge/blueprint.py:628
+#: src/gold_forge/blueprint.py:56 src/gold_forge/blueprint.py:332 src/gold_forge/blueprint.py:679
 #, python-brace-format
 msgid "Empty entry in {label}"
 msgstr "Пустой элемент в поле «{label}»"
 
-#: src/gold_forge/blueprint.py:113
+#: src/gold_forge/blueprint.py:116
 #, python-brace-format
 msgid "Invalid blueprint name {name!r}"
 msgstr "Недопустимое имя проекта {name!r}"
 
-#: src/gold_forge/blueprint.py:116
+#: src/gold_forge/blueprint.py:119
 msgid "Field 'source_url' cannot be empty"
 msgstr "Укажите адрес репозитория в поле source_url"
 
-#: src/gold_forge/blueprint.py:120
+#: src/gold_forge/blueprint.py:123
 #, python-brace-format
 msgid "Invalid Git revision {source_ref!r} in source_ref"
 msgstr "Проверьте значение {source_ref!r} в поле source_ref. Укажите ветку, тег или хеш коммита."
 
-#: src/gold_forge/blueprint.py:192
+#: src/gold_forge/blueprint.py:208
 msgid "Field 'build_system' in [build] cannot be empty"
 msgstr "Укажите систему сборки в поле build_system раздела [build]"
 
-#: src/gold_forge/blueprint.py:219
+#: src/gold_forge/blueprint.py:235
 #, python-brace-format
 msgid "Duplicate destination {name!r} in build.repositories or build.downloads"
 msgstr "Путь назначения {name!r} повторяется в build.repositories или build.downloads"
 
-#: src/gold_forge/blueprint.py:229
+#: src/gold_forge/blueprint.py:245
 msgid "[build.artifacts] must declare at least one artifact"
 msgstr "Укажите хотя бы один артефакт в разделе [build.artifacts]"
 
-#: src/gold_forge/blueprint.py:235
+#: src/gold_forge/blueprint.py:251
 msgid "artifact source"
 msgstr "исходный путь артефакта"
 
-#: src/gold_forge/blueprint.py:241
+#: src/gold_forge/blueprint.py:257
 #, python-brace-format
 msgid "Duplicate artifact source {source!r}"
 msgstr "Исходный путь {source!r} указан несколько раз"
 
-#: src/gold_forge/blueprint.py:247
+#: src/gold_forge/blueprint.py:262
 msgid "artifact destination"
 msgstr "путь назначения артефакта"
 
-#: src/gold_forge/blueprint.py:251
+#: src/gold_forge/blueprint.py:266
 #, python-brace-format
 msgid "Duplicate artifact destination {dest!r}"
 msgstr "Путь назначения {dest!r} указан несколько раз"
 
-#: src/gold_forge/blueprint.py:265
+#: src/gold_forge/blueprint.py:280
 #, python-brace-format
 msgid "Conflicting artifact destinations {parent} and {path}"
 msgstr "Пути назначения {parent} и {path} конфликтуют"
 
-#: src/gold_forge/blueprint.py:283
+#: src/gold_forge/blueprint.py:298
 #, python-brace-format
 msgid "Invalid build.{label} path {name!r}"
 msgstr "Недопустимый путь {name!r} в build.{label}"
 
-#: src/gold_forge/blueprint.py:286
+#: src/gold_forge/blueprint.py:301
 #, python-brace-format
 msgid "Expected an HTTPS URL without credentials in build.{label}"
 msgstr "В build.{label} нужен HTTPS-адрес без учётных данных"
 
-#: src/gold_forge/blueprint.py:315
+#: src/gold_forge/blueprint.py:330
 #, python-brace-format
 msgid "Expected a translation table for {file!r}"
 msgstr "Оформите перевод патча {file!r} как таблицу TOML"
 
-#: src/gold_forge/blueprint.py:323
+#: src/gold_forge/blueprint.py:338
 #, python-brace-format
 msgid "Invalid field {label}. Use a string for title or description."
 msgstr "Проверьте поле {label}. Для патча можно задать только строки title и description."
 
-#: src/gold_forge/blueprint.py:346
+#: src/gold_forge/blueprint.py:365
 msgid "patch file"
 msgstr "файл патча"
 
-#: src/gold_forge/blueprint.py:349
+#: src/gold_forge/blueprint.py:368
 #, python-brace-format
 msgid "Expected a .patch filename, got {file!r}"
 msgstr "Вместо {file!r} укажите имя файла с расширением .patch"
 
-#: src/gold_forge/blueprint.py:351
+#: src/gold_forge/blueprint.py:370
 #, python-brace-format
 msgid "Empty applies_to for {file!r}"
 msgstr "Пустой список applies_to для {file!r}"
 
-#: src/gold_forge/blueprint.py:361
+#: src/gold_forge/blueprint.py:380
 #, python-brace-format
 msgid "applies_to for {file!r}"
 msgstr "applies_to для {file!r}"
 
-#: src/gold_forge/blueprint.py:487
+#: src/gold_forge/blueprint.py:515
 #, python-brace-format
 msgid "Duplicate patch file {file!r}"
 msgstr "Файл патча {file!r} указан повторно"
 
-#: src/gold_forge/blueprint.py:539 src/gold_forge/blueprint.py:574
+#: src/gold_forge/blueprint.py:588 src/gold_forge/blueprint.py:625
 #, python-brace-format
 msgid "Invalid manifest in '{source_name}': {error}"
 msgstr "Ошибка в манифесте «{source_name}»: {error}"
 
-#: src/gold_forge/blueprint.py:547
+#: src/gold_forge/blueprint.py:596
 msgid "Selected patches require a blueprint directory"
 msgstr "Для выбранных патчей нужен каталог проекта"
 
-#: src/gold_forge/blueprint.py:553
+#: src/gold_forge/blueprint.py:602
 #, python-brace-format
 msgid "Missing or unsafe patch: {file}"
 msgstr "Патч отсутствует или небезопасен: {file}"
 
-#: src/gold_forge/blueprint.py:594
+#: src/gold_forge/blueprint.py:645
 msgid "Translation path escapes its directory"
 msgstr "Путь к переводу выходит за пределы каталога"
 
-#: src/gold_forge/blueprint.py:614
+#: src/gold_forge/blueprint.py:665
 msgid "Invalid BCP 47 language tag"
 msgstr "Недопустимый языковой тег BCP 47"
 
-#: src/gold_forge/blueprint.py:617
+#: src/gold_forge/blueprint.py:668
 #, python-brace-format
 msgid "Language tag already used in {file}"
 msgstr "Такой языковой тег уже есть в файле {file}"
 
-#: src/gold_forge/blueprint.py:631
+#: src/gold_forge/blueprint.py:682
 #, python-brace-format
 msgid "Unknown patch {file!r}"
 msgstr "В манифесте нет патча {file!r}"
 
-#: src/gold_forge/blueprint.py:635
+#: src/gold_forge/blueprint.py:686
 #, python-brace-format
 msgid "Invalid translation catalog '{path}': {error}"
 msgstr "Ошибка в файле переводов «{path}»: {error}"
 
-#: src/gold_forge/blueprint.py:655
+#: src/gold_forge/blueprint.py:710
 #, python-brace-format
 msgid "Failed to read blueprint manifest at '{manifest_path}': {reason}"
 msgstr "Не удалось прочитать манифест проекта «{manifest_path}»: {reason}"
 
-#: src/gold_forge/blueprint.py:674
+#: src/gold_forge/blueprint.py:734
 #, python-brace-format
 msgid "Duplicate blueprint name '{name}' conflicts with '{other}'"
 msgstr "Имя проекта «{name}» конфликтует с «{other}»"
 
-#: src/gold_forge/blueprint.py:678
+#: src/gold_forge/blueprint.py:738
 #, python-brace-format
 msgid "in '{directory}' and '{other_directory}'"
 msgstr "в каталогах «{directory}» и «{other_directory}»"
 
-#: src/gold_forge/blueprint.py:703
+#: src/gold_forge/blueprint.py:763
 #, python-brace-format
 msgid "Cannot read blueprints directory '{blueprints_root}': {reason}"
 msgstr "Не удалось прочитать каталог проектов «{blueprints_root}»: {reason}"
@@ -422,39 +422,39 @@ msgstr "Показать текст лицензии и выйти."
 msgid "Error: {error}"
 msgstr "Ошибка: {error}"
 
-#: src/gold_forge/git.py:63
+#: src/gold_forge/git.py:78
 msgid "Git is not installed or not available in PATH."
 msgstr "Git не установлен или недоступен через PATH."
 
-#: src/gold_forge/git.py:65
+#: src/gold_forge/git.py:80
 msgid "Could not run Git."
 msgstr "Не удалось запустить Git."
 
-#: src/gold_forge/git.py:100 src/gold_forge/git.py:120
+#: src/gold_forge/git.py:96 src/gold_forge/git.py:122
 msgid "Could not read Git configuration."
 msgstr "Не удалось прочитать конфигурацию Git."
 
-#: src/gold_forge/git.py:142
+#: src/gold_forge/git.py:178
 #, python-brace-format
 msgid "The submodule name must match its path {path}"
 msgstr "Имя подмодуля должно совпадать с путём {path}"
 
-#: src/gold_forge/git.py:162
+#: src/gold_forge/git.py:199
 #, python-brace-format
 msgid "Cannot check out submodule {path}"
 msgstr "Не удалось получить подмодуль {path}"
 
-#: src/gold_forge/git.py:189
+#: src/gold_forge/git.py:230
 #, python-brace-format
 msgid "Cannot inspect submodule {name}"
 msgstr "Не удалось проверить подмодуль {name}"
 
-#: src/gold_forge/git.py:246
+#: src/gold_forge/git.py:287
 #, python-brace-format
 msgid "Git tag lookup timed out after {seconds:g} seconds."
 msgstr "Не удалось получить теги Git за {seconds:g} с."
 
-#: src/gold_forge/git.py:251 src/gold_forge/git.py:253
+#: src/gold_forge/git.py:292
 msgid "Could not retrieve tags from the repository."
 msgstr "Не удалось получить теги из репозитория."
 
@@ -481,6 +481,10 @@ msgstr "Не удалось сохранить настройки."
 #: src/gold_forge/tui/app.py:185
 msgid "Run GoldForge in an interactive terminal with stdin and stdout connected to a TTY."
 msgstr "Запустите GoldForge в интерактивном терминале. Потоки stdin и stdout должны быть подключены к TTY."
+
+#: src/gold_forge/tui/app.py:192
+msgid "The build wizard exited with an error."
+msgstr "Мастер сборки завершился с ошибкой."
 
 #: src/gold_forge/tui/build_progress.py:32
 msgid "Build Progress"

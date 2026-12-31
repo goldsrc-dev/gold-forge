@@ -348,6 +348,21 @@ def test_run_tui_runs_until_quit(
     wizard_run.assert_called_once()
 
 
+def test_cli_reports_wizard_failure(
+    terminal: Mock,
+    wizard_run: Mock,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    projects: tuple[Blueprint, Blueprint],
+) -> None:
+    monkeypatch.setattr(cli, "discover_blueprints", lambda _: {p.project.name: p for p in projects})
+    monkeypatch.setattr(GoldForgeApp, "return_code", 1)
+
+    assert cli.main([]) == 1
+    wizard_run.assert_called_once()
+    assert capsys.readouterr().err
+
+
 def test_wizard_rejects_projects_sharing_output_directory(
     projects: tuple[Blueprint, Blueprint],
 ) -> None:

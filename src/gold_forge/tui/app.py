@@ -177,7 +177,7 @@ def run_tui(blueprints: Iterable[Blueprint]) -> None:
     """Show each build result in the wizard and block until the user quits.
 
     Raises:
-        TuiEnvironmentError: If either stdin or stdout cannot be verified as a TTY.
+        TuiEnvironmentError: If a terminal is unavailable or Textual reports failure.
     """
     if not (_is_tty(sys.stdin) and _is_tty(sys.stdout)):
         raise TuiEnvironmentError(
@@ -187,3 +187,6 @@ def run_tui(blueprints: Iterable[Blueprint]) -> None:
         )
     app = GoldForgeApp(blueprints)
     app.run()
+    # Textual can report a fatal error without raising it from run().
+    if app.return_code:
+        raise TuiEnvironmentError(gettext("The build wizard exited with an error."))
