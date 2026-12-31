@@ -61,7 +61,7 @@ _LOCK_TIMEOUT = 15
 
 @dataclass(frozen=True, slots=True)
 class BuildProgress:
-    """Current operation and its local progress, when known."""
+    """Current build stage and optional detail, such as a ref, count, or percentage."""
 
     stage: str
     progress: str = ""
@@ -69,7 +69,10 @@ class BuildProgress:
 
 @dataclass(frozen=True, slots=True)
 class BuildResult:
-    """Published artifacts and the complete log for one successful run."""
+    """Paths to the project's current artifacts and this run's log.
+
+    A later build can replace the contents of artifacts_dir.
+    """
 
     artifacts_dir: Path
     log_path: Path
@@ -90,8 +93,12 @@ class PreparedSources:
     def copy_to(self, workspace: Path, requested: Blueprint) -> tuple[Path, ...]:
         """Copy the checkout into an empty workspace and return selected patch paths.
 
-        Reject mismatched requests before copying. Patch paths belong to the
-        preparation context and retain the original manifest order.
+        Raise BuildError before copying if the project or build settings differ,
+        a patch file is unknown, or its applies_to rule has changed. The request
+        may omit patches or change which ones are enabled.
+
+        Returned paths point to compatible, enabled patches in the original
+        manifest order and remain valid only inside the preparation context.
         """
         if self._blueprint.project != requested.project or self._blueprint.build != requested.build:
             raise BuildError(gettext("Prepared sources belong to a different build"))
@@ -166,7 +173,7 @@ class _BuildLog:
             self.note(gettext("Build failed: {error}").format(error=_error_message(exc)))
             raise
         finally:
-            # A failed build or a completed publication already has its outcome.
+            # A final log write must not change the build outcome
             with suppress(OSError, asyncio.CancelledError):
                 if self._file is not None:
                     await self.close()
@@ -240,6 +247,7 @@ class _BuildLog:
 
 @asynccontextmanager
 async def _timeout(operation: str, seconds: int) -> AsyncGenerator[None]:
+    """Report an expired deadline as BuildError and preserve unrelated TimeoutErrors."""
     deadline = asyncio.timeout(seconds)
     try:
         async with deadline:
@@ -502,6 +510,9 @@ async def prepare_patches(
     Yield None without fetching when no ref pattern matches. Otherwise pass the
     yielded sources to build inside this context. Each attempt uses the same
     checked patch copies. Exiting removes the checkout and those copies.
+
+    Fetching sources and checking patches share a five-minute timeout. The
+    timeout ends before yielding, so it does not limit patch selection or retries.
     Preparation errors propagate after cleanup. Progress runs on the event loop.
     """
     if not any(is_patch_applicable(p, blueprint.project.source_ref) for p in blueprint.patches):
@@ -525,7 +536,7 @@ async def prepare_patches(
 
 
 def require_build_settings(blueprint: Blueprint) -> BuildSpec:
-    """Return supported build settings or explain why this project cannot be built."""
+    """Return the build settings or raise BuildError if absent or unsupported."""
     spec = blueprint.build
     if spec is None:
         raise BuildError(gettext("No build settings for this project"))
@@ -732,8 +743,7 @@ async def _build_container(
             await _run("docker", "rm", "--force", name, log=journal.write)
 
     journal.progress(gettext("Preparing container"))
-    # Docker stops the container before collection. Report missing optional sources
-    # while the filesystem is still accessible, so copy failures remain fatal.
+    # Detect missing optional artifacts before exit so copy failures remain fatal
     markers = {
         f"{name}:{src}": src
         for src, artifact in spec.artifacts.items()
@@ -845,28 +855,32 @@ async def build(
     on_progress: Callable[[BuildProgress], None] | None = None,
     on_log: Callable[[str], None] | None = None,
 ) -> BuildResult:
-    """Build the chosen ref and enabled patches in Docker.
+    """Build the selected revision in Docker and return the artifact and log paths.
 
-    Apply enabled, compatible patches in manifest order. With sources from
-    prepare_patches, reuse the checked files and work on a local copy. A subset
-    or different enabled flags are allowed. Unknown patch names or changed
-    applies_to rules raise BuildError.
-    Without prepared sources, snapshot enabled patches before fetching the
-    revision, then check and apply the same copies.
+    Apply enabled, compatible patches in manifest order. Pass sources from an
+    open prepare_patches context to reuse the checkout and checked patch files
+    across attempts. Each attempt uses a fresh copy and can change the patch
+    selection subject to the constraints in PreparedSources.copy_to.
+    Without prepared sources, the build takes a snapshot of enabled patches
+    before fetching the revision, then checks and applies those copies.
 
-    Recover interrupted publication before staging the build. Replace dist/<project>
-    under the same project lock after workspace cleanup and log closure.
+    Each attempt has five minutes for source preparation, including patch
+    application. The Docker build and artifact collection share a one-hour
+    timeout. Container removal and each publication lock acquisition have
+    separate 15-second timeouts.
 
-    Cancellation before publication preserves the previous build. After the swap,
-    cancellation or failure while removing the previous build leaves the new one
-    in place, even if the cleanup progress callback raises.
+    Both callbacks run on the event loop. The build calls on_log before writing
+    each batch to disk. Before publication, a callback exception can abort the
+    build. A TimeoutError raised by a callback keeps its own diagnostic.
 
-    Callbacks run on the event loop. Log output is persisted in batches, so
-    a callback may see a line before it reaches disk. Before publication, an exception from
-    on_log or on_progress can abort the build. A callback timeout retains its
-    own diagnostic. The previous result stays in place.
-    Cleanup errors do not mask an earlier failure. Only a returned result signals success.
-    On failure, BuildError.log_path identifies the log if one was opened.
+    Recover interrupted publication before building. Under the same project lock,
+    replace dist/<project> only after workspace cleanup and log closure.
+    Cancellation before the swap preserves the previous build. Once the swap
+    succeeds, cancellation or errors while removing the old build leave the
+    new build in place and the call still returns successfully.
+
+    On failure, raise BuildError with log_path set if a log was opened.
+    Cleanup errors do not replace the original failure.
     """
     project = blueprint.project
     spec = require_build_settings(blueprint)
@@ -894,7 +908,7 @@ async def build(
                         )
                     )
                 raise
-            # Publication renamed the directory. Release the finalizer without suspending.
+            # Release the finalizer without a cancellation point after publication
             staging.cleanup()
     except BuildError as exc:
         exc.log_path = log_path
