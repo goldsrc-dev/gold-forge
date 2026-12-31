@@ -51,17 +51,14 @@ def _relative_path(value: str, label: str) -> PurePosixPath:
     return path
 
 
-def _clean_strings(values: tuple[str, ...], label: str) -> tuple[str, ...]:
-    cleaned = tuple(_clean_string(value, label) for value in values)
-    if "" in cleaned:
-        raise ValueError(gettext("Empty entry in {label}").format(label=label))
-    return cleaned
-
-
-def _translation_text(value: str, label: str) -> str:
+def _required_text(value: str, label: str) -> str:
     if not (text := _clean_string(value, label)):
         raise ValueError(gettext("Empty entry in {label}").format(label=label))
     return text
+
+
+def _clean_strings(values: tuple[str, ...], label: str) -> tuple[str, ...]:
+    return tuple(_required_text(value, label) for value in values)
 
 
 def _lookup[T](language: str, translations: dict[str, T]) -> Iterator[T]:
@@ -193,22 +190,56 @@ class BuildSpec:
         system = _clean_string(self.build_system, "build_system")
         if not system:
             raise ValueError(gettext("Field 'build_system' in [build] cannot be empty"))
-        if not self.artifacts:
+        object.__setattr__(self, "build_system", system)
+        object.__setattr__(self, "cmake_args", _clean_strings(self.cmake_args, "build.cmake_args"))
+        object.__setattr__(
+            self, "default_cflags", _clean_string(self.default_cflags, "default_cflags")
+        )
+        object.__setattr__(
+            self, "default_cxxflags", _clean_string(self.default_cxxflags, "default_cxxflags")
+        )
+        object.__setattr__(self, "artifacts", self._normalize_artifacts(self.artifacts))
+        object.__setattr__(self, "pre_build", _clean_strings(self.pre_build, "build.pre_build"))
+        object.__setattr__(
+            self, "configure_args", _clean_strings(self.configure_args, "build.configure_args")
+        )
+        object.__setattr__(self, "post_build", _clean_strings(self.post_build, "build.post_build"))
+        for label, sources in (
+            ("submodules", self.submodules),
+            ("repositories", self.repositories),
+            ("downloads", self.downloads),
+        ):
+            object.__setattr__(self, label, self._normalize_dependencies(label, sources))
+        dependency_names: set[str] = set()
+        for name in (*self.repositories, *self.downloads):
+            key = name.casefold()
+            if key in dependency_names:
+                raise ValueError(
+                    gettext(
+                        "Duplicate destination {name!r} in build.repositories or build.downloads"
+                    ).format(name=name)
+                )
+            dependency_names.add(key)
+
+    @staticmethod
+    def _normalize_artifacts(
+        sources: Mapping[str, str | Artifact],
+    ) -> Mapping[str, str | Artifact]:
+        if not sources:
             raise ValueError(gettext("[build.artifacts] must declare at least one artifact"))
 
         artifacts: dict[str, str | Artifact] = {}
         destinations: set[PurePosixPath] = set()
-        for src, artifact in self.artifacts.items():
+        for src, artifact in sources.items():
             dest = artifact if isinstance(artifact, str) else artifact.path
             source = _relative_path(src, gettext("artifact source")).as_posix()
-            # A trailing /. copies the directory contents into the destination
+            # PurePosixPath drops the trailing /. that requests a contents-only copy
             if src.rstrip().rstrip("/\\").endswith(("/.", "\\.")):
                 source += "/."
             if source in artifacts:
                 raise ValueError(
                     gettext("Duplicate artifact source {source!r}").format(source=source)
                 )
-            # Only a directory's contents can occupy the entire publication root.
             if source.endswith("/.") and dest == ".":
                 destination = PurePosixPath(".")
             else:
@@ -235,58 +266,31 @@ class BuildSpec:
                         )
                     )
 
-        object.__setattr__(self, "build_system", system)
-        object.__setattr__(self, "cmake_args", _clean_strings(self.cmake_args, "build.cmake_args"))
-        object.__setattr__(
-            self, "default_cflags", _clean_string(self.default_cflags, "default_cflags")
-        )
-        object.__setattr__(
-            self, "default_cxxflags", _clean_string(self.default_cxxflags, "default_cxxflags")
-        )
-        object.__setattr__(self, "artifacts", MappingProxyType(artifacts))
-        object.__setattr__(self, "pre_build", _clean_strings(self.pre_build, "build.pre_build"))
-        object.__setattr__(
-            self, "configure_args", _clean_strings(self.configure_args, "build.configure_args")
-        )
-        object.__setattr__(self, "post_build", _clean_strings(self.post_build, "build.post_build"))
-        for label, sources in (
-            ("submodules", self.submodules),
-            ("repositories", self.repositories),
-            ("downloads", self.downloads),
-        ):
-            entries = {}
-            for name, url in sources.items():
-                path = _relative_path(name, label)
-                if (
-                    path.as_posix() != name
-                    or name == "-"
-                    or (label != "submodules" and path.name != name)
-                ):
-                    raise ValueError(
-                        gettext("Invalid build.{label} path {name!r}").format(
-                            label=label, name=name
-                        )
-                    )
-                url = _clean_string(url, label)
-                parsed = urlsplit(url)
-                if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
-                    raise ValueError(
-                        gettext(
-                            "Expected an HTTPS URL without credentials in build.{label}"
-                        ).format(label=label)
-                    )
-                entries[name] = url
-            object.__setattr__(self, label, MappingProxyType(entries))
-        dependency_names: set[str] = set()
-        for name in (*self.repositories, *self.downloads):
-            key = name.casefold()
-            if key in dependency_names:
+        return MappingProxyType(artifacts)
+
+    @staticmethod
+    def _normalize_dependencies(label: str, sources: Mapping[str, str]) -> Mapping[str, str]:
+        entries = {}
+        for name, url in sources.items():
+            path = _relative_path(name, label)
+            if (
+                path.as_posix() != name
+                or name == "-"
+                or (label != "submodules" and path.name != name)
+            ):
                 raise ValueError(
-                    gettext(
-                        "Duplicate destination {name!r} in build.repositories or build.downloads"
-                    ).format(name=name)
+                    gettext("Invalid build.{label} path {name!r}").format(label=label, name=name)
                 )
-            dependency_names.add(key)
+            url = _clean_string(url, label)
+            parsed = urlsplit(url)
+            if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
+                raise ValueError(
+                    gettext("Expected an HTTPS URL without credentials in build.{label}").format(
+                        label=label
+                    )
+                )
+            entries[name] = url
+        return MappingProxyType(entries)
 
 
 @dataclass(slots=True, frozen=True)
@@ -310,7 +314,7 @@ class _PatchTranslation:
                         label=label
                     )
                 )
-            values[key] = _translation_text(value, label)
+            values[key] = _required_text(value, label)
         return cls(tag, **values)
 
 
@@ -593,7 +597,7 @@ def _load_translations(directory: Path, blueprint: Blueprint) -> Blueprint:
             languages[tag.lower()] = path.name
             catalog = msgspec.toml.decode(path.read_bytes(), type=_TranslationCatalog)
             if catalog.project is not None:
-                text = _translation_text(catalog.project.description, "project.description")
+                text = _required_text(catalog.project.description, "project.description")
                 descriptions.append(_ProjectTranslation(tag, text))
                 if catalog.patches is None:
                     continue
