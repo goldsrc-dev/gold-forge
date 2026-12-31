@@ -22,8 +22,8 @@ ProjectSelectScreen, VersionSelectScreen, PatchSelectScreen, BuildProgressScreen
     }
 
     &.-narrow #action-bar Button {
-        min-width: 0;
         width: 1fr;
+        min-width: 0;
     }
 }
 
@@ -46,21 +46,6 @@ ProjectSelectScreen, PatchSelectScreen {
         background: $background;
     }
 
-    #blueprint-list, #patch-list {
-        width: auto;
-        height: 1fr;
-        border: none;
-        padding: 0;
-        background: $background;
-        /* Include the vertical scrollbar in intrinsic width even before it appears. */
-        overflow-x: auto;
-        scrollbar-gutter: stable;
-
-        &:focus {
-            background-tint: transparent;
-        }
-    }
-
     #details-panel {
         width: 1fr;
         min-width: 24;
@@ -77,28 +62,41 @@ ProjectSelectScreen, PatchSelectScreen {
 
     #empty-state {
         height: 1fr;
+        margin-bottom: 1;
+        padding: 1 2;
         content-align: center middle;
         border: round $warning;
         color: $warning;
-        padding: 1 2;
-        margin-bottom: 1;
     }
 
-    &.-narrow {
-        #main-container {
-            padding: 0 2;
-        }
+    &.-narrow #main-container {
+        padding: 0 2;
+    }
 
-        #picker-split {
-            layout: vertical;
-        }
+    &.-narrow #picker-split {
+        layout: vertical;
+    }
 
-        #details-panel {
-            min-width: 0;
-        }
+    &.-narrow #picker-frame {
+        max-width: 100%;
+    }
 
-        #picker-frame {
-            max-width: 100%;
-        }
+    &.-narrow #details-panel {
+        min-width: 0;
+    }
+}
+
+ProjectSelectScreen #blueprint-list, PatchSelectScreen #patch-list {
+    width: auto;
+    height: 1fr;
+    padding: 0;
+    border: none;
+    background: $background;
+    /* Include the vertical scrollbar in intrinsic width even before it appears. */
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+
+    &:focus {
+        background-tint: transparent;
     }
 }

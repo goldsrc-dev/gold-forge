@@ -5,12 +5,12 @@ VersionSelectScreen {
     }
 
     #version-radioset, #tags-select, #commit-frame {
+        width: 1fr;
+        height: auto;
+        padding: 1 2;
         border: round $primary;
         border-title-color: $text;
         border-subtitle-color: $text-muted;
-        height: auto;
-        width: 1fr;
-        padding: 1 2;
         background: $background;
 
         &:focus {
@@ -34,8 +34,8 @@ VersionSelectScreen {
 
     #tags-select > SelectCurrent, #commit-input {
         height: 3;
-        border: none;
         padding: 1;
+        border: none;
     }
 
     #tags-select > SelectOverlay {
@@ -52,9 +52,7 @@ VersionSelectScreen {
         border-title-color: $text-muted;
     }
 
-    &.-narrow {
-        #main-container {
-            padding: 0 2;
-        }
+    &.-narrow #main-container {
+        padding: 0 2;
     }
 }

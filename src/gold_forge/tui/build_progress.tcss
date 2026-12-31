@@ -1,9 +1,9 @@
 BuildProgressScreen {
     #log-view, #build-status {
+        margin-bottom: 1;
+        padding: 1 2;
         border: round $primary;
         background: $background;
-        padding: 1 2;
-        margin-bottom: 1;
     }
 
     #log-view {
@@ -12,12 +12,6 @@ BuildProgressScreen {
 
     #build-status {
         height: auto;
-    }
-
-    &.-short {
-        #main-container, #log-view, #build-status {
-            padding: 0 2;
-        }
     }
 
     #stage-container {
@@ -39,6 +33,10 @@ BuildProgressScreen {
 
     #summary, #finish-btn, #back-btn {
         display: none;
+    }
+
+    &.-short #main-container, &.-short #log-view, &.-short #build-status {
+        padding: 0 2;
     }
 
     &.finished {
