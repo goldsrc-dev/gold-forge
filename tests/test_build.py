@@ -310,6 +310,26 @@ async def _cancel_during_io(
             await task
 
 
+async def test_cancel_waits_for_prepared_copy_before_workspace_cleanup(
+    isolated_build: Blueprint, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    loop = asyncio.get_running_loop()
+    started = asyncio.Event()
+    release = threading.Event()
+    finished = threading.Event()
+    sources = builder.PreparedSources((), isolated_build, tmp_path / "checkout")
+
+    def copy(_source: Path, target: Path, **_kwargs: object) -> None:
+        loop.call_soon_threadsafe(started.set)
+        assert release.wait(5)
+        (target / "copied").touch()
+        finished.set()
+
+    monkeypatch.setattr(builder, "shutil", MagicMock(copytree=copy))
+    await _cancel_during_io(build(isolated_build, sources=sources), started, release, finished)
+    assert not list((tmp_path / ".goldforge/tmp").iterdir())
+
+
 async def test_cancel_waits_for_patch_read_before_workspace_cleanup(
     project: Blueprint, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

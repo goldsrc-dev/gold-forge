@@ -88,7 +88,12 @@ class PreparedSources:
     _blueprint: Blueprint = field(repr=False)
     _source: Path = field(repr=False)
 
-    def _selection(self, requested: Blueprint) -> Blueprint:
+    def copy_to(self, workspace: Path, requested: Blueprint) -> tuple[Path, ...]:
+        """Copy the checkout into an empty workspace and return selected patch paths.
+
+        Reject mismatched requests before copying. Patch paths belong to the
+        preparation context and retain the original manifest order.
+        """
         if self._blueprint.project != requested.project or self._blueprint.build != requested.build:
             raise BuildError(gettext("Prepared sources belong to a different build"))
         rules = {patch.file: patch.applies_to for patch in self._blueprint.patches}
@@ -99,7 +104,9 @@ class PreparedSources:
                 )
         enabled = {patch.file for patch in requested.patches if patch.enabled}
         selected = frozenset(patch for patch in self.patches if patch.file in enabled)
-        return self._blueprint.with_selected_patches(selected)
+        paths = self._blueprint.with_selected_patches(selected).patch_paths()
+        shutil.copytree(self._source, workspace, symlinks=True, dirs_exist_ok=True)
+        return paths
 
 
 class _BuildLog:
@@ -614,33 +621,31 @@ class _Publication:
 async def _build_sources(
     blueprint: Blueprint, sources: PreparedSources | None, journal: _BuildLog
 ) -> AsyncGenerator[Path]:
-    configured = sources._selection(blueprint) if sources else blueprint
     async with _workspace(journal) as workspace:
         source = workspace
         async with _timeout(gettext("Preparing sources"), _SOURCE_TIMEOUT):
-            if sources is None and blueprint.patches:
-                source = workspace / "source"
-                enabled = frozenset(p for p in blueprint.patches if p.enabled)
-                selected = blueprint.with_selected_patches(enabled)
-                configured = await _finish_io(
+            if sources is not None:
+                patches = await _finish_io(
                     journal,
-                    gettext("Copying patches"),
-                    lambda: asyncio.to_thread(selected.snapshot_patches, workspace),
+                    gettext("Copying prepared sources"),
+                    lambda: asyncio.to_thread(sources.copy_to, workspace, blueprint),
                 )
-            patches = await asyncio.to_thread(configured.patch_paths)
-            if sources is None:
+            else:
+                configured = blueprint
+                if blueprint.patches:
+                    source = workspace / "source"
+                    enabled = frozenset(p for p in blueprint.patches if p.enabled)
+                    selected = blueprint.with_selected_patches(enabled)
+                    configured = await _finish_io(
+                        journal,
+                        gettext("Copying patches"),
+                        lambda: asyncio.to_thread(selected.snapshot_patches, workspace),
+                    )
+                patches = await asyncio.to_thread(configured.patch_paths)
                 await _fetch_sources(blueprint, source, journal)
                 if patches:
                     journal.progress(gettext("Checking patches"))
                     patches = await _compatible_paths(source, patches)
-            else:
-
-                async def copy() -> None:
-                    await asyncio.to_thread(
-                        shutil.copytree, sources._source, source, symlinks=True, dirs_exist_ok=True
-                    )
-
-                await _finish_io(journal, gettext("Copying prepared sources"), copy)
             env = await git.command_environment() if patches else None
             for i, path in enumerate(patches, 1):
                 journal.progress(gettext("Applying patches"), f"{i}/{len(patches)}")
