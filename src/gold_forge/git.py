@@ -147,10 +147,12 @@ async def command_environment() -> dict[str, str]:
 
 
 async def checkout_submodule(source: Path, path: str, url: str, env: dict[str, str]) -> None:
-    """Check out one pinned commit using the URL declared by the blueprint.
+    """Initialize a submodule and check out its pinned commit using the blueprint URL.
 
-    Git keys URL overrides by module name. Reject aliases before Git can
-    silently fall back to an upstream URL.
+    Supply the path relative to the owning repository (source) and the environment
+    from command_environment(). In HEAD's .gitmodules, the path must also be
+    the module name. Raise GoldForgeError if the mapping is missing, ambiguous
+    or mismatched, or if Git fails.
     """
     status, configured = await _run_git(
         "-C",
@@ -158,11 +160,20 @@ async def checkout_submodule(source: Path, path: str, url: str, env: dict[str, s
         "config",
         "--blob",
         "HEAD:.gitmodules",
-        "--get-all",
-        f"submodule.{path}.path",
+        "--null",
+        "--get-regexp",
+        r"^submodule\..*\.path$",
         env=env,
     )
-    if status or configured.splitlines() != [path.encode()]:
+    # Git looks up URL overrides by name, so a path alias could select the upstream URL
+    expected_key = f"submodule.{path}.path".encode()
+    expected_path = path.encode()
+    matches = [
+        (key, value)
+        for key, value in _config_entries(configured)
+        if key == expected_key or value == expected_path
+    ]
+    if status != 0 or matches != [(expected_key, expected_path)]:
         raise GoldForgeError(
             gettext("The submodule name must match its path {path}").format(path=path)
         )
