@@ -587,13 +587,25 @@ class _TranslationCatalog(msgspec.Struct, forbid_unknown_fields=True):
     patches: dict[str, object] | None = None
 
 
+def _translation_path(path: Path, root: Path) -> Path:
+    resolved = path.resolve()
+    if resolved == root or not resolved.is_relative_to(root):
+        raise ValueError(gettext("Translation path escapes its directory"))
+    return resolved
+
+
 def _load_translations(directory: Path, blueprint: Blueprint) -> Blueprint:
     descriptions: list[_ProjectTranslation] = []
     entries: dict[str, list[_PatchTranslation]] = {p.file: [] for p in blueprint.patches}
     languages: dict[str, str] = {}
     path = directory
     try:
-        for path in sorted(directory.iterdir(), key=lambda p: p.name):
+        root = _translation_path(directory, directory.parent.resolve())
+        try:
+            catalogs = sorted(root.iterdir(), key=lambda p: p.name)
+        except FileNotFoundError:
+            return blueprint
+        for path in catalogs:
             if not path.name.endswith(".toml"):
                 continue
             tag = path.stem
@@ -604,7 +616,8 @@ def _load_translations(directory: Path, blueprint: Blueprint) -> Blueprint:
                     gettext("Language tag already used in {file}").format(file=previous)
                 )
             languages[tag.lower()] = path.name
-            catalog = msgspec.toml.decode(path.read_bytes(), type=_TranslationCatalog)
+            resolved = _translation_path(path, root)
+            catalog = msgspec.toml.decode(resolved.read_bytes(), type=_TranslationCatalog)
             if catalog.project is not None:
                 text = _required_text(catalog.project.description, "project.description")
                 descriptions.append(_ProjectTranslation(tag, text))
@@ -627,7 +640,11 @@ def _load_translations(directory: Path, blueprint: Blueprint) -> Blueprint:
 
 
 def load_blueprint(blueprint_dir: Path) -> Blueprint:
-    """Read and load a blueprint from its directory on disk.
+    """Load manifest.toml and any locales/<language>.toml catalogs.
+
+    Catalog filenames use BCP 47 language tags, unique ignoring case. The locales
+    directory must resolve within the blueprint directory and each catalog must
+    resolve within locales.
 
     Raises:
         BlueprintValidationError: If the manifest or a translation catalog cannot be loaded.
@@ -646,8 +663,7 @@ def load_blueprint(blueprint_dir: Path) -> Blueprint:
     blueprint = load_blueprint_from_bytes(
         content, source_name=str(manifest_path), directory=blueprint_dir
     )
-    locales = blueprint_dir / "locales"
-    return _load_translations(locales, blueprint) if locales.exists() else blueprint
+    return _load_translations(blueprint_dir / "locales", blueprint)
 
 
 def index_blueprints(blueprints: Iterable[Blueprint]) -> dict[str, Blueprint]:

@@ -50,6 +50,22 @@ applies_to = ["main", "v2.*"]
 """
 
 
+def _link_path(link: Path, target: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    try:
+        link.symlink_to(target, target_is_directory=target.is_dir())
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        # Windows can deny symlink creation. Simulate only path resolution.
+        target.copy(link)
+        resolve = Path.resolve
+
+        def resolve_link(path: Path, strict: bool = False) -> Path:
+            return target if path == link else resolve(path, strict=strict)
+
+        monkeypatch.setattr(Path, "resolve", resolve_link)
+
+
 def _manifest(name: str = "demo") -> bytes:
     return f"""\
 [project]
@@ -160,6 +176,27 @@ def test_invalid_patch_language(tmp_path: Path, tag: str) -> None:
     with pytest.raises(BlueprintValidationError) as exc:
         load_blueprint(tmp_path)
     assert path.name in str(exc.value)
+
+
+@pytest.mark.parametrize("link_directory", [True, False], ids=["locales", "catalog"])
+def test_translation_links_cannot_escape_blueprint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, link_directory: bool
+) -> None:
+    directory = tmp_path / "demo"
+    _write_manifest(directory, _manifest())
+    external = tmp_path / "external"
+    external.mkdir()
+    catalog = external / "ru.toml"
+    catalog.write_text('[project]\ndescription = "Outside"', encoding="utf-8")
+    link = directory / "locales"
+    target = external if link_directory else catalog
+    if not link_directory:
+        link.mkdir()
+        link /= catalog.name
+    _link_path(link, target, monkeypatch)
+
+    with pytest.raises(BlueprintValidationError, match="locales"):
+        load_blueprint(directory)
 
 
 def test_duplicate_patch_language(tmp_path: Path) -> None:
@@ -328,22 +365,7 @@ def test_discovery_skips_links_outside_root(
         link /= "manifest.toml"
         external = manifest
 
-    try:
-        link.symlink_to(external, target_is_directory=link_kind == "directory")
-    except OSError as exc:
-        if getattr(exc, "winerror", None) != 1314:
-            raise
-        # Simulate only the unresolved link when Windows denies symlink creation
-        if link_kind == "directory":
-            _write_manifest(link, manifest.read_bytes())
-        else:
-            link.write_bytes(manifest.read_bytes())
-        resolve = Path.resolve
-
-        def resolve_link(path: Path, strict: bool = False) -> Path:
-            return external if path == link else resolve(path, strict=strict)
-
-        monkeypatch.setattr(Path, "resolve", resolve_link)
+    _link_path(link, external, monkeypatch)
 
     found = discover_blueprints(root)
 

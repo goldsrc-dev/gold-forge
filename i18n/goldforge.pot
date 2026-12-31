@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GoldForge 0.1.0\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-29 01:54+0200\n"
+"POT-Creation-Date: 2026-12-31 13:32+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,372 +27,375 @@ msgstr ""
 msgid "Invalid {label} {value!r}. Expected a relative path without '..'"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:57 src/gold_forge/blueprint.py:63 src/gold_forge/blueprint.py:303
-#: src/gold_forge/blueprint.py:601
+#: src/gold_forge/blueprint.py:56 src/gold_forge/blueprint.py:317 src/gold_forge/blueprint.py:628
 #, python-brace-format
 msgid "Empty entry in {label}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:116
+#: src/gold_forge/blueprint.py:113
 #, python-brace-format
 msgid "Invalid blueprint name {name!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:119
+#: src/gold_forge/blueprint.py:116
 msgid "Field 'source_url' cannot be empty"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:123
+#: src/gold_forge/blueprint.py:120
 #, python-brace-format
 msgid "Invalid Git revision {source_ref!r} in source_ref"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:195
+#: src/gold_forge/blueprint.py:192
 msgid "Field 'build_system' in [build] cannot be empty"
-msgstr ""
-
-#: src/gold_forge/blueprint.py:197
-msgid "[build.artifacts] must declare at least one artifact"
-msgstr ""
-
-#: src/gold_forge/blueprint.py:203
-msgid "artifact source"
-msgstr ""
-
-#: src/gold_forge/blueprint.py:209
-#, python-brace-format
-msgid "Duplicate artifact source {source!r}"
-msgstr ""
-
-#: src/gold_forge/blueprint.py:215
-msgid "artifact destination"
 msgstr ""
 
 #: src/gold_forge/blueprint.py:219
 #, python-brace-format
+msgid "Duplicate destination {name!r} in build.repositories or build.downloads"
+msgstr ""
+
+#: src/gold_forge/blueprint.py:229
+msgid "[build.artifacts] must declare at least one artifact"
+msgstr ""
+
+#: src/gold_forge/blueprint.py:235
+msgid "artifact source"
+msgstr ""
+
+#: src/gold_forge/blueprint.py:241
+#, python-brace-format
+msgid "Duplicate artifact source {source!r}"
+msgstr ""
+
+#: src/gold_forge/blueprint.py:247
+msgid "artifact destination"
+msgstr ""
+
+#: src/gold_forge/blueprint.py:251
+#, python-brace-format
 msgid "Duplicate artifact destination {dest!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:233
+#: src/gold_forge/blueprint.py:265
 #, python-brace-format
 msgid "Conflicting artifact destinations {parent} and {path}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:266
+#: src/gold_forge/blueprint.py:283
 #, python-brace-format
 msgid "Invalid build.{label} path {name!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:275
+#: src/gold_forge/blueprint.py:286
 #, python-brace-format
 msgid "Expected an HTTPS URL without credentials in build.{label}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:286
-#, python-brace-format
-msgid "Duplicate destination {name!r} in build.repositories or build.downloads"
-msgstr ""
-
-#: src/gold_forge/blueprint.py:301
+#: src/gold_forge/blueprint.py:315
 #, python-brace-format
 msgid "Expected a translation table for {file!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:309
+#: src/gold_forge/blueprint.py:323
 #, python-brace-format
 msgid "Invalid field {label}. Use a string for title or description."
 msgstr ""
 
-#: src/gold_forge/blueprint.py:332
+#: src/gold_forge/blueprint.py:346
 msgid "patch file"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:335
+#: src/gold_forge/blueprint.py:349
 #, python-brace-format
 msgid "Expected a .patch filename, got {file!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:337
+#: src/gold_forge/blueprint.py:351
 #, python-brace-format
 msgid "Empty applies_to for {file!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:347
+#: src/gold_forge/blueprint.py:361
 #, python-brace-format
 msgid "applies_to for {file!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:473
+#: src/gold_forge/blueprint.py:487
 #, python-brace-format
 msgid "Duplicate patch file {file!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:525 src/gold_forge/blueprint.py:560
+#: src/gold_forge/blueprint.py:539 src/gold_forge/blueprint.py:574
 #, python-brace-format
 msgid "Invalid manifest in '{source_name}': {error}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:533
+#: src/gold_forge/blueprint.py:547
 msgid "Selected patches require a blueprint directory"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:539
+#: src/gold_forge/blueprint.py:553
 #, python-brace-format
 msgid "Missing or unsafe patch: {file}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:588
+#: src/gold_forge/blueprint.py:594
+msgid "Translation path escapes its directory"
+msgstr ""
+
+#: src/gold_forge/blueprint.py:614
 msgid "Invalid BCP 47 language tag"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:591
+#: src/gold_forge/blueprint.py:617
 #, python-brace-format
 msgid "Language tag already used in {file}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:604
+#: src/gold_forge/blueprint.py:631
 #, python-brace-format
 msgid "Unknown patch {file!r}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:608
+#: src/gold_forge/blueprint.py:635
 #, python-brace-format
 msgid "Invalid translation catalog '{path}': {error}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:628
+#: src/gold_forge/blueprint.py:655
 #, python-brace-format
 msgid "Failed to read blueprint manifest at '{manifest_path}': {reason}"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:648
+#: src/gold_forge/blueprint.py:674
 #, python-brace-format
 msgid "Duplicate blueprint name '{name}' conflicts with '{other}'"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:652
+#: src/gold_forge/blueprint.py:678
 #, python-brace-format
 msgid "in '{directory}' and '{other_directory}'"
 msgstr ""
 
-#: src/gold_forge/blueprint.py:677
+#: src/gold_forge/blueprint.py:703
 #, python-brace-format
 msgid "Cannot read blueprints directory '{blueprints_root}': {reason}"
 msgstr ""
 
-#: src/gold_forge/build.py:93
+#: src/gold_forge/build.py:104
 msgid "Prepared sources belong to a different build"
 msgstr ""
 
-#: src/gold_forge/build.py:98
+#: src/gold_forge/build.py:109
 #, python-brace-format
 msgid "Prepared sources do not match patch: {file}"
 msgstr ""
 
-#: src/gold_forge/build.py:143
+#: src/gold_forge/build.py:170
 msgid "Build cancelled"
 msgstr ""
 
-#: src/gold_forge/build.py:145 src/gold_forge/build.py:493
+#: src/gold_forge/build.py:173
 #, python-brace-format
 msgid "Build failed: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:182
+#: src/gold_forge/build.py:260
 #, python-brace-format
 msgid "{operation} timed out after {seconds} second"
 msgid_plural "{operation} timed out after {seconds} seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/gold_forge/build.py:224 src/gold_forge/build.py:245
+#: src/gold_forge/build.py:284 src/gold_forge/build.py:308 src/gold_forge/build.py:906
 #, python-brace-format
 msgid "{stage} failed: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:257
+#: src/gold_forge/build.py:321
 msgid "Cannot read command output because the pipe is missing"
 msgstr ""
 
-#: src/gold_forge/build.py:274
+#: src/gold_forge/build.py:336
 #, python-brace-format
 msgid "{command} {action} failed with exit code {status}"
 msgstr ""
 
-#: src/gold_forge/build.py:287
+#: src/gold_forge/build.py:349
 #, python-brace-format
 msgid "Fetching {path}"
 msgstr ""
 
-#: src/gold_forge/build.py:297
+#: src/gold_forge/build.py:359
 msgid ""
 "The source tree already contains 'deps'. The deps/ path is reserved for [build.repositories] and "
 "[build.downloads]."
 msgstr ""
 
-#: src/gold_forge/build.py:302 src/gold_forge/build.py:316
+#: src/gold_forge/build.py:364 src/gold_forge/build.py:378
 #, python-brace-format
 msgid "Fetching {name}"
 msgstr ""
 
-#: src/gold_forge/build.py:326
+#: src/gold_forge/build.py:401
 msgid "Fetching sources"
 msgstr ""
 
-#: src/gold_forge/build.py:344
+#: src/gold_forge/build.py:420
 msgid "Checking out sources"
 msgstr ""
 
-#: src/gold_forge/build.py:362
+#: src/gold_forge/build.py:438 src/gold_forge/build.py:907
 msgid "Cleaning up workspace"
-msgstr ""
-
-#: src/gold_forge/build.py:387
-#, python-brace-format
-msgid "git apply --check failed for {name}: {detail}"
-msgstr ""
-
-#: src/gold_forge/build.py:445 src/gold_forge/build.py:617 src/gold_forge/tui/patch_select.py:86
-#: src/gold_forge/tui/patch_select.py:111
-msgid "Preparing sources"
-msgstr ""
-
-#: src/gold_forge/build.py:449 src/gold_forge/build.py:631
-msgid "Checking patches"
-msgstr ""
-
-#: src/gold_forge/build.py:460
-msgid "No build settings for this project"
 msgstr ""
 
 #: src/gold_forge/build.py:463
 #, python-brace-format
+msgid "git apply --check failed for {name}: {detail}"
+msgstr ""
+
+#: src/gold_forge/build.py:526 src/gold_forge/build.py:695 src/gold_forge/tui/patch_select.py:86
+#: src/gold_forge/tui/patch_select.py:111
+msgid "Preparing sources"
+msgstr ""
+
+#: src/gold_forge/build.py:530 src/gold_forge/build.py:716
+msgid "Checking patches"
+msgstr ""
+
+#: src/gold_forge/build.py:542
+msgid "No build settings for this project"
+msgstr ""
+
+#: src/gold_forge/build.py:545
+#, python-brace-format
 msgid "Unsupported build system: {build_system}"
 msgstr ""
 
-#: src/gold_forge/build.py:504
+#: src/gold_forge/build.py:583
 #, python-brace-format
 msgid "Warning: cleanup failed after publishing the build: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:522
+#: src/gold_forge/build.py:601
 #, python-brace-format
 msgid "Timed out waiting for publication lock for {project}"
 msgstr ""
 
-#: src/gold_forge/build.py:529
+#: src/gold_forge/build.py:608
 #, python-brace-format
 msgid ""
 "Cannot publish build to {target}: {error}. Check permissions and close any open files in the "
 "build directory."
 msgstr ""
 
-#: src/gold_forge/build.py:533
+#: src/gold_forge/build.py:612
 #, python-brace-format
 msgid "Cannot publish build to {target}: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:542
+#: src/gold_forge/build.py:621
 #, python-brace-format
 msgid "Cannot replace linked directory: {path}"
 msgstr ""
 
-#: src/gold_forge/build.py:545
+#: src/gold_forge/build.py:624
 #, python-brace-format
 msgid "Expected a directory: {path}"
 msgstr ""
 
-#: src/gold_forge/build.py:555
+#: src/gold_forge/build.py:634
 #, python-brace-format
 msgid "Cannot recover {target} from {backup}: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:560
+#: src/gold_forge/build.py:639
 #, python-brace-format
 msgid "Restored previous build to {target}"
 msgstr ""
 
-#: src/gold_forge/build.py:577
+#: src/gold_forge/build.py:656
 #, python-brace-format
 msgid "Rollback failed, backup retained at {backup}: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:586
+#: src/gold_forge/build.py:665
 #, python-brace-format
 msgid "Warning: could not move the previous build at {backup}: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:602
+#: src/gold_forge/build.py:681
 #, python-brace-format
 msgid "Warning: could not remove previous build {path}: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:607
+#: src/gold_forge/build.py:686
 msgid "Removing previous build"
 msgstr ""
 
-#: src/gold_forge/build.py:624
-msgid "Copying patches"
-msgstr ""
-
-#: src/gold_forge/build.py:640
+#: src/gold_forge/build.py:699
 msgid "Copying prepared sources"
 msgstr ""
 
-#: src/gold_forge/build.py:643
+#: src/gold_forge/build.py:710
+msgid "Copying patches"
+msgstr ""
+
+#: src/gold_forge/build.py:720
 msgid "Applying patches"
 msgstr ""
 
-#: src/gold_forge/build.py:644
+#: src/gold_forge/build.py:721
 #, python-brace-format
 msgid "Applying {patch}"
 msgstr ""
 
-#: src/gold_forge/build.py:664
+#: src/gold_forge/build.py:742
 msgid "Removing container"
 msgstr ""
 
-#: src/gold_forge/build.py:667
+#: src/gold_forge/build.py:745
 msgid "Preparing container"
 msgstr ""
 
-#: src/gold_forge/build.py:688
-msgid "Removing Docker container"
-msgstr ""
-
-#: src/gold_forge/build.py:689
-msgid "Docker build"
-msgstr ""
-
-#: src/gold_forge/build.py:730
+#: src/gold_forge/build.py:765
 msgid "Compiling"
 msgstr ""
 
-#: src/gold_forge/build.py:735
+#: src/gold_forge/build.py:780
+msgid "Removing Docker container"
+msgstr ""
+
+#: src/gold_forge/build.py:781
+msgid "Docker build"
+msgstr ""
+
+#: src/gold_forge/build.py:805
 #, python-brace-format
 msgid "Configuring {system}"
 msgstr ""
 
-#: src/gold_forge/build.py:739
+#: src/gold_forge/build.py:827
 msgid "Collecting artifacts"
 msgstr ""
 
-#: src/gold_forge/build.py:742
+#: src/gold_forge/build.py:829
 #, python-brace-format
 msgid "Optional artifact {src} not found. Skipping it."
 msgstr ""
 
-#: src/gold_forge/build.py:749
+#: src/gold_forge/build.py:836
 #, python-brace-format
 msgid "Invalid or duplicate artifact destination: {dest}"
 msgstr ""
 
-#: src/gold_forge/build.py:758
+#: src/gold_forge/build.py:845
 #, python-brace-format
 msgid "Cannot collect artifact {src}: {error}"
 msgstr ""
 
-#: src/gold_forge/build.py:761
+#: src/gold_forge/build.py:848
 #, python-brace-format
 msgid "Missing or unsafe artifact: {src}"
 msgstr ""
@@ -550,11 +553,11 @@ msgid "Next >"
 msgstr ""
 
 #: src/gold_forge/tui/patch_select.py:107 src/gold_forge/tui/patch_select.py:111
-#: src/gold_forge/tui/patch_select.py:192
+#: src/gold_forge/tui/patch_select.py:193
 msgid "Patches"
 msgstr ""
 
-#: src/gold_forge/tui/patch_select.py:108 src/gold_forge/tui/project_select.py:226
+#: src/gold_forge/tui/patch_select.py:108 src/gold_forge/tui/project_select.py:229
 msgid "Details"
 msgstr ""
 
@@ -578,12 +581,12 @@ msgstr ""
 msgid "Cannot check patches: {error}"
 msgstr ""
 
-#: src/gold_forge/tui/patch_select.py:167
+#: src/gold_forge/tui/patch_select.py:168
 #, python-brace-format
 msgid "No compatible patches for {source_ref}."
 msgstr ""
 
-#: src/gold_forge/tui/patch_select.py:173
+#: src/gold_forge/tui/patch_select.py:174
 msgid "Preparing sources…"
 msgstr ""
 
@@ -629,12 +632,12 @@ msgstr ""
 msgid "Minimum tag: {min_tag}"
 msgstr ""
 
-#: src/gold_forge/tui/project_select.py:231
+#: src/gold_forge/tui/project_select.py:234
 #, python-brace-format
 msgid "Repository: {repo}"
 msgstr ""
 
-#: src/gold_forge/tui/project_select.py:235
+#: src/gold_forge/tui/project_select.py:238
 msgid "(No description provided)"
 msgstr ""
 
