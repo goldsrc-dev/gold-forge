@@ -477,8 +477,6 @@ class Blueprint:
     _directory: Path | None = field(default=None, compare=False, repr=False, kw_only=True)
 
     def __post_init__(self) -> None:
-        if self._directory is not None:
-            object.__setattr__(self, "_directory", self._directory.resolve())
         files: set[str] = set()
         for patch in self.patches:
             key = patch.file.casefold()
@@ -495,11 +493,18 @@ class Blueprint:
         )
 
     def snapshot_patches(self, directory: Path) -> Self:
-        """Copy all candidates, including disabled ones, into a fresh patches directory.
+        """Copy patches matching the current ref, including disabled candidates.
 
-        The returned blueprint uses those copies for the current ref. The caller
-        owns the directory and must remove it even if copying fails.
+        The destination directory must exist and have no patches subdirectory.
+        The caller owns cleanup even if copying fails. The returned blueprint
+        reads patches from the copies and retains all patch specifications.
+        Create a new snapshot from the original blueprint when switching refs.
+
+        Raises:
+            BlueprintValidationError: If a candidate is missing, unsafe or unbound.
+            OSError: If the patches directory cannot be created or a copy fails.
         """
+        directory = directory.resolve()
         target = directory / "patches"
         target.mkdir()
         for patch in self.patches:
@@ -520,10 +525,15 @@ class Blueprint:
         source_name: str = "<data>",
         directory: Path | None = None,
     ) -> Self:
-        """Validate a mapping and bind patch files to the supplied blueprint directory.
+        """Validate manifest fields and optionally bind a directory for patch lookup.
+
+        Relative directories are resolved at load time. Without a directory,
+        callers can inspect the manifest but cannot resolve selected patch files.
+        source_name identifies the input in validation errors.
 
         Raises:
-            BlueprintValidationError: If manifest structure or constraints are violated.
+            BlueprintValidationError: If the manifest is invalid or the directory cannot
+                be resolved.
         """
         try:
             schema = msgspec.convert(data, type=_ManifestSchema)
@@ -531,9 +541,9 @@ class Blueprint:
                 project=schema.project.to_domain(),
                 build=schema.build.to_domain() if schema.build is not None else None,
                 patches=tuple(patch.to_domain() for patch in schema.patches),
-                _directory=directory,
+                _directory=directory.resolve() if directory is not None else None,
             )
-        except (msgspec.ValidationError, ValueError) as err:
+        except (msgspec.ValidationError, ValueError, OSError) as err:
             raise BlueprintValidationError(
                 gettext("Invalid manifest in '{source_name}': {error}").format(
                     source_name=source_name, error=err
@@ -560,11 +570,13 @@ def load_blueprint_from_bytes(
     source_name: str = "<memory>",
     directory: Path | None = None,
 ) -> Blueprint:
-    """Deserialize TOML bytes and construct a validated Blueprint.
+    """Load a UTF-8 TOML manifest without reading translations or patch files.
+
+    As in Blueprint.from_mapping, directory anchors later patch lookups and
+    source_name identifies the input in validation errors.
 
     Raises:
-        BlueprintValidationError: If TOML syntax is invalid or schema
-            constraints are violated.
+        BlueprintValidationError: If decoding, validation or directory resolution fails.
     """
     try:
         data = msgspec.toml.decode(content)

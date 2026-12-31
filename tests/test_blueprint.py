@@ -488,14 +488,27 @@ def test_mapping_binds_patch_directory_at_load_time(
     project: dict[str, str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    patch = tmp_path / "demo/patches/fix.patch"
-    patch.parent.mkdir(parents=True)
-    patch.touch()
+    file = tmp_path / "demo/patches/fix.patch"
+    file.parent.mkdir(parents=True)
+    file.touch()
     blueprint = Blueprint.from_mapping(
-        {"project": project, "patches": [{"file": patch.name}]}, directory=Path("demo")
+        {"project": project, "patches": [{"file": file.name}]}, directory=Path("demo")
     )
-    monkeypatch.chdir(patch.parent)
-    assert blueprint.with_selected_patches(frozenset(blueprint.patches)).patch_paths() == (patch,)
+    monkeypatch.chdir(file.parent)
+    with patch.object(Path, "resolve", side_effect=PermissionError):
+        selected = blueprint.with_selected_patches(frozenset(blueprint.patches))
+    assert selected.patch_paths() == (file,)
+
+
+def test_directory_resolution_failure_identifies_manifest(
+    project: dict[str, str], tmp_path: Path
+) -> None:
+    with (
+        patch.object(Path, "resolve", side_effect=PermissionError("denied")),
+        pytest.raises(BlueprintValidationError, match=r"demo\.toml") as error,
+    ):
+        Blueprint.from_mapping({"project": project}, directory=tmp_path, source_name="demo.toml")
+    assert isinstance(error.value.__cause__, PermissionError)
 
 
 def test_build_spec_keeps_a_read_only_snapshot_of_artifacts() -> None:
