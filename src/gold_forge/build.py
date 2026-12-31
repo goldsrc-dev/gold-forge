@@ -4,14 +4,13 @@ import asyncio
 import re
 import shlex
 import shutil
-from collections.abc import AsyncGenerator, Callable, Coroutine
+from collections.abc import AsyncGenerator, Awaitable, Callable, Coroutine, Iterable
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import TracebackType
-from typing import Self
+from typing import Self, TextIO
 from uuid import uuid4
 
 from filelock import AsyncFileLock, Timeout
@@ -109,6 +108,24 @@ class PreparedSources:
         return paths
 
 
+async def _wait_for_io[T](operation: Coroutine[object, object, T]) -> T:
+    """Delay cancellation until the worker has released its files."""
+    task = asyncio.create_task(operation)
+    cancelled = None
+    while not task.done():
+        try:
+            await asyncio.wait({task})
+        except asyncio.CancelledError as exc:
+            cancelled = exc
+    if cancelled is None:
+        return task.result()
+    try:
+        task.result()
+    except Exception as exc:
+        raise cancelled from exc
+    raise cancelled
+
+
 def _error_message(exc: BaseException) -> str:
     """A callback can raise an exception whose string conversion also fails."""
     try:
@@ -119,7 +136,7 @@ def _error_message(exc: BaseException) -> str:
 
 
 class _BuildLog:
-    """Record the build without letting secondary log errors hide its outcome."""
+    """Keep callbacks on the event loop and serialize disk writes in input order."""
 
     def __init__(
         self,
@@ -130,8 +147,58 @@ class _BuildLog:
         self._directory = Path.cwd() / ".goldforge" / "logs" / project
         self._on_progress = on_progress
         self._on_log = on_log
+        self._pending: list[str] = []
+        self._file: TextIO | None = None
 
-    def __enter__(self) -> Self:
+    @asynccontextmanager
+    async def recording(self) -> AsyncGenerator[Self]:
+        """Own the log through publication, including diagnostics after closure."""
+        opened = False
+        try:
+            await _wait_for_io(asyncio.to_thread(self._open))
+            opened = True
+            yield self
+            await self.close()
+        except asyncio.CancelledError:
+            self.note(gettext("Build cancelled"))
+            raise
+        except Exception as exc:
+            self.note(gettext("Build failed: {error}").format(error=_error_message(exc)))
+            raise
+        finally:
+            # A failed build or a completed publication already has its outcome.
+            with suppress(OSError, asyncio.CancelledError):
+                if self._file is not None:
+                    await self.close()
+                elif opened:
+                    await self.flush()
+
+    async def close(self) -> None:
+        """Finish the primary log before the directory swap."""
+        if self._file is not None:
+            await _wait_for_io(asyncio.to_thread(self._close, self._file))
+
+    async def write(self, lines: Iterable[str]) -> None:
+        """Finish each chunk before reading more output, bounding slow-disk backlog."""
+        for line in lines:
+            self._pending.append(line)
+            if self._on_log is not None:
+                self._on_log(line)
+        await self.flush()
+
+    def progress(self, stage: str, progress: str = "") -> None:
+        self._pending.append(f"{stage} {progress}".rstrip())
+        if self._on_progress is not None:
+            self._on_progress(BuildProgress(stage, progress))
+
+    def note(self, message: str) -> None:
+        self._pending.append(message)
+
+    async def flush(self) -> None:
+        if self._pending:
+            await _wait_for_io(asyncio.to_thread(self._flush))
+
+    def _open(self) -> None:
         self._directory.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now(UTC).strftime("%Y-%m-%d_%H-%M-%S")
         number = 1
@@ -146,52 +213,29 @@ class _BuildLog:
                 number += 1
                 continue
             self.path = path
-            return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        tb: TracebackType | None,
-    ) -> None:
-        if exc is None:
-            self._file.close()
             return
+
+    def _flush(self) -> None:
+        lines, self._pending = self._pending, []
+        text = "\n".join(lines) + "\n"
+        if self._file is not None:
+            self._file.write(text)
+            return
+        with self.path.open("a", encoding="utf-8", errors="backslashreplace") as stream:
+            stream.write(text)
+
+    def _close(self, stream: TextIO) -> None:
         try:
-            self.note(
-                gettext("Build cancelled")
-                if isinstance(exc, asyncio.CancelledError)
-                else gettext("Build failed: {error}").format(error=_error_message(exc))
-            )
-        finally:
+            if self._pending:
+                self._flush()
+        except BaseException:
             with suppress(OSError):
-                self._file.close()
-
-    def write(self, line: str) -> None:
-        self._record(line)
-        if self._on_log is not None:
-            self._on_log(line)
-
-    def progress(self, stage: str, progress: str = "") -> None:
-        self._record(f"{stage} {progress}".rstrip())
-        if self._on_progress is not None:
-            self._on_progress(BuildProgress(stage, progress))
-
-    def note(self, message: str) -> None:
-        """Secondary diagnostics must not mask the original outcome."""
-        with suppress(OSError):
-            self._record(message)
-
-    def _record(self, message: str) -> None:
-        if not self._file.closed:
-            self._file.write(message + "\n")
-            return
-        # Publication can still report errors after the build log closes
-        with (
-            suppress(OSError),
-            self.path.open("a", encoding="utf-8", errors="backslashreplace") as stream,
-        ):
-            stream.write(message + "\n")
+                stream.close()
+            raise
+        else:
+            stream.close()
+        finally:
+            self._file = None
 
 
 @asynccontextmanager
@@ -210,24 +254,6 @@ async def _timeout(operation: str, seconds: int) -> AsyncGenerator[None]:
                 seconds,
             ).format(operation=operation, seconds=seconds)
         ) from exc
-
-
-async def _wait_for_io[T](operation: Coroutine[object, object, T]) -> T:
-    """Delay cancellation until the worker has released its workspace files."""
-    task = asyncio.create_task(operation)
-    cancelled = None
-    while not task.done():
-        try:
-            await asyncio.wait({task})
-        except asyncio.CancelledError as exc:
-            cancelled = exc
-    if cancelled is None:
-        return task.result()
-    try:
-        task.result()
-    except Exception as exc:
-        raise cancelled from exc
-    raise cancelled
 
 
 async def _finish_io[T](
@@ -277,7 +303,7 @@ async def _cleanup(
 
 async def _run(
     *args: str,
-    log: Callable[[str], None] | None = None,
+    log: Callable[[Iterable[str]], Awaitable[None]] | None = None,
     env: dict[str, str] | None = None,
     cwd: Path | None = None,
 ) -> None:
@@ -294,11 +320,9 @@ async def _run(
             if len(pending) >= 65536:
                 lines.append(pending)
                 pending = b""
-            for line in lines:
-                if line:
-                    log(line.decode(errors="replace"))
+            await log(line.decode(errors="replace") for line in lines if line)
         if pending and log is not None:
-            log(pending.decode(errors="replace"))
+            await log((pending.decode(errors="replace"),))
         if status := await process.wait():
             raise BuildError(
                 gettext("{command} {action} failed with exit code {status}").format(
@@ -354,6 +378,7 @@ async def _fetch_sources(
 ) -> None:
     project = blueprint.project
     journal.progress(gettext("Fetching sources"))
+    await journal.flush()
     env = await git.command_environment()
 
     # Git may rewrite the remote URL in diagnostics before origin is removed
@@ -469,18 +494,21 @@ async def prepare_patches(
     if not any(is_patch_applicable(p, blueprint.project.source_ref) for p in blueprint.patches):
         yield None
         return
-    with _BuildLog(blueprint.project.name, on_progress, None) as journal:
-        async with _workspace(journal) as workspace:
-            source = workspace / "source"
-            async with _timeout(gettext("Preparing sources"), _SOURCE_TIMEOUT):
-                await _fetch_sources(blueprint, source, journal)
-                snapshot = await _finish_io(
-                    journal,
-                    gettext("Checking patches"),
-                    lambda: asyncio.to_thread(blueprint.snapshot_patches, workspace),
-                )
-                patches = await compatible_patches(snapshot, source)
-            yield PreparedSources(patches, snapshot, source)
+    async with (
+        _BuildLog(blueprint.project.name, on_progress, None).recording() as journal,
+        _workspace(journal) as workspace,
+    ):
+        source = workspace / "source"
+        async with _timeout(gettext("Preparing sources"), _SOURCE_TIMEOUT):
+            await _fetch_sources(blueprint, source, journal)
+            snapshot = await _finish_io(
+                journal,
+                gettext("Checking patches"),
+                lambda: asyncio.to_thread(blueprint.snapshot_patches, workspace),
+            )
+            patches = await compatible_patches(snapshot, source)
+        await journal.flush()
+        yield PreparedSources(patches, snapshot, source)
 
 
 def require_build_settings(blueprint: Blueprint) -> BuildSpec:
@@ -516,12 +544,9 @@ class _Publication:
 
     async def publish(self, output: Path) -> None:
         """Recheck under lock even if another build ran while we compiled."""
-        try:
-            async with self._ready():
-                discarded = self._replace(output)
-        except BuildError as exc:
-            self._journal.note(gettext("Build failed: {error}").format(error=exc))
-            raise
+        await self._journal.close()
+        async with self._ready():
+            discarded = self._replace(output)
 
         if discarded is not None:
             # Cancellation cannot undo the directory swap once the new build is live
@@ -669,7 +694,7 @@ async def _build_sources(
             env = await git.command_environment() if patches else None
             for i, path in enumerate(patches, 1):
                 journal.progress(gettext("Applying patches"), f"{i}/{len(patches)}")
-                journal.write(gettext("Applying {patch}").format(patch=path.name))
+                await journal.write((gettext("Applying {patch}").format(patch=path.name),))
                 await _run(
                     "git",
                     "apply",
@@ -708,13 +733,14 @@ async def _build_container(
 
     missing: set[str] = set()
 
-    def compiler_output(line: str) -> None:
-        if line in markers:
-            missing.add(markers[line])
-            return
-        if match := _PERCENT.match(line):
-            journal.progress(gettext("Compiling"), match[1])
-        journal.write(line)
+    def compiler_lines(lines: Iterable[str]) -> Iterable[str]:
+        for line in lines:
+            if line in markers:
+                missing.add(markers[line])
+                continue
+            if match := _PERCENT.match(line):
+                journal.progress(gettext("Compiling"), match[1])
+            yield line
 
     script = "\n".join(
         (
@@ -755,7 +781,14 @@ async def _build_container(
         journal.progress(
             gettext("Configuring {system}").format(system=_BUILD_SYSTEMS[spec.build_system][0])
         )
-        await _run("docker", "start", "--attach", name, log=compiler_output)
+        await journal.flush()
+        await _run(
+            "docker",
+            "start",
+            "--attach",
+            name,
+            log=lambda lines: journal.write(compiler_lines(lines)),
+        )
         yield name, missing
 
 
@@ -770,9 +803,8 @@ async def _build_in_docker(
         for i, (src, artifact) in enumerate(spec.artifacts.items(), 1):
             journal.progress(gettext("Collecting artifacts"), f"{i}/{len(spec.artifacts)}")
             if src in missing:
-                journal.write(
-                    gettext("Optional artifact {src} not found. Skipping it.").format(src=src)
-                )
+                message = gettext("Optional artifact {src} not found. Skipping it.").format(src=src)
+                await journal.write((message,))
                 continue
             dest = artifact if isinstance(artifact, str) else artifact.path
             target = output / dest
@@ -816,7 +848,8 @@ async def build(
     cancellation or failure while removing the previous build leaves the new one
     in place, even if the cleanup progress callback raises.
 
-    Callbacks run on the event loop. Before publication, an exception from
+    Callbacks run on the event loop. Log output is persisted in batches, so
+    a callback may see a line before it reaches disk. Before publication, an exception from
     on_log or on_progress can abort the build. A callback timeout retains its
     own diagnostic. The previous result stays in place.
     Cleanup errors do not mask an earlier failure. Only a returned result signals success.
@@ -830,13 +863,13 @@ async def build(
         dist.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=dist.parent, prefix=".build-") as staging:
             output = Path(staging)
-            with _BuildLog(project.name, on_progress, on_log) as journal:
+            async with _BuildLog(project.name, on_progress, on_log).recording() as journal:
                 log_path = journal.path
                 publication = _Publication(dist, journal)
                 await publication.recover()
                 async with _build_sources(blueprint, sources, journal) as source:
                     await _build_in_docker(spec, source, output, project.name, journal)
-            await publication.publish(output)
+                await publication.publish(output)
     except BuildError as exc:
         exc.log_path = log_path
         raise

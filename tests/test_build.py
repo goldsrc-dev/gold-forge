@@ -1057,6 +1057,42 @@ async def test_cancel_during_workspace_cleanup_waits_before_publication(
         assert "workspace locked" in log
 
 
+@pytest.mark.parametrize("stage", ["open", "Fetching sources", "Cleaning up workspace"])
+async def test_cancel_waits_for_log_io_before_closing(
+    isolated_build: Blueprint, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str
+) -> None:
+    loop = asyncio.get_running_loop()
+    started = asyncio.Event()
+    release = threading.Event()
+    finished = threading.Event()
+    stream = MagicMock()
+    messages: list[str] = []
+
+    def block() -> None:
+        loop.call_soon_threadsafe(started.set)
+        assert release.wait(5)
+        stream.close.assert_not_called()
+        finished.set()
+
+    def open_log(*_args: object, **_kwargs: object) -> MagicMock:
+        if stage == "open":
+            block()
+        return stream
+
+    def write(text: str) -> None:
+        messages.append(text)
+        if stage in text:
+            block()
+
+    stream.write.side_effect = write
+    stream.__enter__.return_value.write.side_effect = messages.append
+    monkeypatch.setattr(_BuildPath, "open", open_log)
+    await _cancel_during_io(build(isolated_build), started, release, finished)
+    stream.close.assert_called_once()
+    assert "".join(messages).splitlines().count("Build cancelled") == 1
+    assert not (tmp_path / "dist/demo").exists()
+
+
 @pytest.mark.parametrize("operation", ["write", "close"])
 async def test_log_failure_is_a_build_error_before_publication(
     isolated_build: Blueprint, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str
@@ -1069,11 +1105,31 @@ async def test_log_failure_is_a_build_error_before_publication(
     assert not (tmp_path / "dist/demo").exists()
 
 
+async def test_final_log_write_failure_survives_close_failure(
+    isolated_build: Blueprint, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    failure = OSError("disk full")
+
+    def write(text: str) -> None:
+        if "Cleaning up workspace" in text:
+            raise failure
+
+    stream = MagicMock()
+    stream.write.side_effect = write
+    stream.close.side_effect = OSError("close failed")
+    monkeypatch.setattr(_BuildPath, "open", MagicMock(return_value=stream))
+    with pytest.raises(BuildError) as error:
+        await build(isolated_build)
+    assert error.value.__cause__ is failure
+    stream.close.assert_called_once()
+    assert not (tmp_path / "dist/demo").exists()
+
+
 async def test_log_closes_when_callback_error_cannot_be_formatted(
     isolated_build: Blueprint, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     failure = _UnprintableError()
-    stream = MagicMock(closed=False)
+    stream = MagicMock()
     monkeypatch.setattr(_BuildPath, "open", MagicMock(return_value=stream))
 
     def fail(event: BuildProgress) -> None:
