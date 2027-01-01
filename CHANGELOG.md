@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.4.0 (2027-01-01)
+
+### ✨ Features
+
+- **cli** — show the MIT license with --license ([`cf8f0d4`](https://github.com/goldsrc-dev/gold-forge/commit/cf8f0d4d4371126b84759ac98f0d3856f0a7d093))
+
+### 🐛 Bug Fixes
+
+- **blueprints** — reject malformed dependency hosts ([`1e303a7`](https://github.com/goldsrc-dev/gold-forge/commit/1e303a792194a5d781117dbac74d9af3de039065))
+- **build** — group Windows commands before they run ([`1bad8b4`](https://github.com/goldsrc-dev/gold-forge/commit/1bad8b46ccbad7ddb921ad119031c1609e08703f))
+- **tui** — keep narrow action bar labels on one line ([`96a46ab`](https://github.com/goldsrc-dev/gold-forge/commit/96a46ab04c76756f9c772a981ce97962b76816b8))
+- **tui** — report fatal wizard errors to the CLI ([`3141d49`](https://github.com/goldsrc-dev/gold-forge/commit/3141d49b39a7f59a8cc0f083015a30124a8fac69))
+
 ## v0.3.1 (2026-12-31)
 
 ### 🐛 Bug Fixes
